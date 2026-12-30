@@ -1,6 +1,6 @@
 {
-  "total": 15,
-  "passed": 15,
+  "total": 16,
+  "passed": 16,
   "failed": 0,
   "all_pass": true,
   "results": [
@@ -87,6 +87,12 @@
       "name": "64 组分辨率×模式×步骤×面板组合悬浮元素零重叠",
       "pass": true,
       "detail": "[]"
+    },
+    {
+      "id": "C-11",
+      "name": "双向联动：返回企业沙盘入口有效、右栏不溢出且版本标识 v1.0.0",
+      "pass": true,
+      "detail": "local_exists=True"
     },
     {
       "id": "ERR-00",

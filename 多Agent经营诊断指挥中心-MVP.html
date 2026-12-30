@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>月度经营诊断指挥中心 · v0.4.1</title>
+<title>月度经营诊断指挥中心 · v1.0.0</title>
 <style>#loader{position:absolute;inset:0;background:#07111e;display:grid;place-items:center;z-index:30;font-size:15px;color:#8fb5c9;transition:opacity .35s;pointer-events:none}#loader.done{opacity:0}</style>
 <style>
 :root{--cyan:#45e6df;--gold:#ffbf5e;--blue:#2bb5f5;--bg:#060d17;--panel:#0c1827;--line:rgba(144,183,217,.16);--muted:#8ba5b8}
@@ -131,7 +131,7 @@ body[data-mode="traditional"] .ai-detail{display:none!important}
         <circle cx="16" cy="16" r="2" fill="#45e6df"/>
       </svg>
     </div>
-    <span class="brand-sub">多 Agent 指挥中心（经营诊断版） · 小样</span>
+    <span class="brand-sub">多 Agent 指挥中心（经营诊断版） · v1.0.0</span>
   </div>
   <div class="title main-center-title">月度经营诊断指挥中心</div>
   <div class="top-actions">
@@ -193,6 +193,14 @@ body[data-mode="traditional"] .ai-detail{display:none!important}
       <div class="trad-current" id="tradCurrent"></div>
     </div>
     <div class="panel-note" id="panelNote">数据关系：五个专员 Agent 提供指标与证据，主管 Agent 汇总归因；AI 模式汇入统一经营数据视图，传统模式靠人工会上汇总。最终经营决策由管理者确认。</div>
+    <div id="sandboxBackCard" style="margin-top:12px;padding:11px 12px;border:1px solid rgba(255,191,94,.35);border-radius:10px;background:rgba(255,191,94,.05)">
+      <div style="font-size:11px;color:#ffbf5e;font-weight:600;margin-bottom:5px">全景视角 · 企业沙盘联动</div>
+      <div style="font-size:11px;line-height:1.6;color:#b8ccd8;margin-bottom:8px">指挥中心是流程放大镜。想看一张 500 台订单从接单到交付的全流程堵点，返回《一张订单的两种旅程》沙盘。</div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        <a href="https://4kgfdfw38t2jc.doubao.link/app/app_17mya26x4yc" target="_blank" rel="noopener" id="backSandboxOnline" style="text-decoration:none;background:rgba(255,191,94,.14);border:1px solid rgba(255,191,94,.5);color:#ffd58f;font-size:11px;padding:6px 10px;border-radius:7px">在线打开订单沙盘 ↗</a>
+        <a href="../一张订单的两种旅程-MVP.html" target="_blank" rel="noopener" id="backSandboxLocal" style="text-decoration:none;border:1px solid rgba(160,190,215,.28);color:#c8d9e5;font-size:11px;padding:6px 10px;border-radius:7px">本机离线打开</a>
+      </div>
+    </div>
   </aside>
   <button id="panelExpandBtn" title="展开右侧详情面板">◀ 展开面板</button>
 </main>

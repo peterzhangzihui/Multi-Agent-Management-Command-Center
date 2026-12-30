@@ -193,6 +193,26 @@ with sync_playwright() as p:
         page.click('.mode-btn[data-mode="%s"]' % m); page.evaluate('window.__o2.setStage(1)'); page.wait_for_timeout(300)
         page.screenshot(path=os.path.join(SHOTS, f'default-{m}.png'))
 
+    # C-11 跨项目返回企业沙盘入口与版本定稿标识
+    page.set_viewport_size({'width': 1366, 'height': 768})
+    page.locator('#sandboxBackCard').scroll_into_view_if_needed()
+    page.wait_for_timeout(120)
+    bk_on = page.get_attribute('#backSandboxOnline', 'href')
+    bk_local = page.get_attribute('#backSandboxLocal', 'href')
+    local_target = os.path.normpath(os.path.join(ROOT, bk_local)) if 'ROOT' in globals() else os.path.normpath(os.path.join(os.path.dirname(HTML_PATH), bk_local)) if 'HTML_PATH' in globals() else None
+    ok_link = page.evaluate("""() => {
+      const r = document.querySelector('#sandboxBackCard').getBoundingClientRect();
+      const pr = document.querySelector('.panel').getBoundingClientRect();
+      const t = document.querySelector('.brand-sub').textContent;
+      return r.right <= pr.right + 1 && r.width > 180 && document.title.includes('v1.0.0') && t.includes('v1.0.0');
+    }""")
+    import os as _os
+    local_abs = _os.path.normpath(_os.path.join(_os.path.dirname(_os.path.abspath('多Agent经营诊断指挥中心-MVP.html')), bk_local))
+    # compute from test script directory
+    local_abs2 = _os.path.normpath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', bk_local))
+    ok_local = _os.path.isfile(local_abs2)
+    check('C-11', '双向联动：返回企业沙盘入口有效、右栏不溢出且版本标识 v1.0.0', bool(ok_link and ok_local and bk_on and 'app_17mya26x4yc' in bk_on), f'local_exists={ok_local}')
+
     check('ERR-00', '全流程 0 运行时异常', len(errors) == 0, str(errors))
     ctx.close(); browser.close()
 
