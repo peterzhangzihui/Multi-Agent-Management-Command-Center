@@ -1,0 +1,4 @@
+.tmp-tool-results/
+*.zip
+.DS_Store
+node_modules/
