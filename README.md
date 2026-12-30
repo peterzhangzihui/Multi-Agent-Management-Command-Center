@@ -20,7 +20,7 @@
 ## 文件与版本
 - 主工作文件：`多Agent经营诊断指挥中心-MVP.html`（文件名固定，在线覆盖发布）。
 - 历史快照：`versions/`，每个版本单独保存，不覆盖。
-- 在线预览应用：`app_17mybhwejzf`。
+- 在线预览应用：纯离线定稿 `v1.0.1` = `app_17mybhwejzf`；DeepSeek 审阅小样 `v1.1.0` = `app_17myfexrpjj`（独立应用，互不覆盖）。
 - 独立 GitHub 仓库：`peterzhangzihui/Multi-Agent-Management-Command-Center`；版本标签从 `v0.2.0` 起使用普通语义化版本号，不再使用 `o2-` 前缀。
 - 用户案例与用户角色回归：先读 `tests/test-plan.md`，再运行 `python3 tests/user-case-tests.py`；交付须附测试报告与结果 JSON，Loop 全通过才发布。
 - **v0.4.0 双模式约定**：传统与 AI 均显示同一个无外圈圆环的中央立体半球；连线端点传统为立体人像、AI 为立体机器人（无底座）；传统按业务步骤拉入相关人员与经营主管对齐汇入半球（琥珀线），AI 数据流汇入半球（青色线）；四步进度条 25%→50%→75%→100%。
@@ -44,7 +44,7 @@
 
 - **双版本并存，互不影响**：
   - 不带模型纯离线定稿版：`v1.0.1`，快照 `versions/多Agent经营诊断指挥中心-MVP-v1.0.1.html`，Git Tag `v1.0.1`；原在线应用 `app_17mybhwejzf` 保持纯离线 `v1.0.1` 不被覆盖。
-  - 带 DeepSeek 入口审阅版：`v1.1.0`，快照 `versions/多Agent经营诊断指挥中心-MVP-v1.1.0.html`，Git Tag `v1.1.0`；发布为**全新独立在线应用**，不与 `v1.0.1` 共用应用 ID。
+  - 带 DeepSeek 入口审阅版：`v1.1.0`，快照 `versions/多Agent经营诊断指挥中心-MVP-v1.1.0.html`，Git Tag `v1.1.0`；发布为**全新独立在线应用** `app_17myfexrpjj`（`https://4kgfdfw38t2jc.doubao.link/app/app_17myfexrpjj`），不与 `v1.0.1` 共用应用 ID。
 - **两种切换方式**：① 直接打开对应的两份独立版本文件或两个独立在线链接；② 在带 DeepSeek 的页面里点顶栏「无模型离线 / DeepSeek」一键切换界面（离线模式下右栏与中央视图恢复纯离线剧本）。
 - **默认打开规则**：文件名含 `ds-review`（线上审阅发布文件）或 `DeepSeek审阅`（本机审阅离线文件）时，默认直接展开右侧 DeepSeek 工作台；仓库主文件 `多Agent经营诊断指挥中心-MVP.html` 默认仍以纯离线模式打开。
 - **审阅范围**：输入入口（接口地址、模型 ID `deepseek-flash`/`deepseek-v4-pro`、思考模式开关、API Key 显示/隐藏与内存安全、可编辑五部门业务输入 JSON、System 提示词）与输出区域（根因归因卡、行动清单、风险提示、原始 JSON 与思维链折叠区、复制结论、取消请求、恢复离线剧本结论），外加「模拟返回（免 Key）」供不花 Token 预览排版。
