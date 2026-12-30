@@ -473,6 +473,22 @@ with sync_playwright() as p:
     page.set_viewport_size({'width': 1366, 'height': 768}); page.wait_for_timeout(150)
     check('C-16', 'DeepSeek 输入页/输出页在 4 档分辨率下顶栏零重叠且无横向溢出', len(ds_c16_bad)==0, str(ds_c16_bad))
 
+    # C-17 含中文 DeepSeek审阅 文件名的本地副本双击打开默认进入 DeepSeek，仓库主文件默认纯离线
+    import shutil as _sh, tempfile as _tf
+    _tmpd = _tf.mkdtemp(prefix='dsname_')
+    _dst = os.path.join(_tmpd, '多Agent经营诊断指挥中心-MVP-v1.1.0-DeepSeek审阅版.html')
+    _sh.copyfile(os.path.join(ROOT, '多Agent经营诊断指挥中心-MVP.html'), _dst)
+    _ctx_l = browser.new_context(viewport={'width':1366,'height':768}, offline=True)
+    _pg_l = _ctx_l.new_page()
+    _pg_l.goto('file://' + _dst)
+    _pg_l.wait_for_function("getComputedStyle(document.querySelector('#loader')).opacity==='0'", timeout=20000)
+    _pg_l.wait_for_timeout(200)
+    c17_ds = _pg_l.evaluate("window.__ds.driveMode==='deepseek' && getComputedStyle(document.getElementById('dsWorkspace')).display!=='none'")
+    _ctx_l.close()
+    _sh.rmtree(_tmpd, ignore_errors=True)
+    c17_main_off = page.evaluate("window.__ds.driveMode==='offline'")
+    check('C-17', '中文 DeepSeek审阅 文件名本地打开默认展开审阅台、仓库主文件默认纯离线', bool(c17_ds and c17_main_off), f'ds_copy={c17_ds}, main_off={c17_main_off}')
+
     check('ERR-00', '全流程 0 运行时异常', len(errors) == 0, str(errors))
     ctx.close(); browser.close()
 

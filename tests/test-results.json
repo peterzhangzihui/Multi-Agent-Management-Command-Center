@@ -1,6 +1,6 @@
 {
-  "total": 21,
-  "passed": 21,
+  "total": 22,
+  "passed": 22,
   "failed": 0,
   "all_pass": true,
   "results": [
@@ -123,6 +123,12 @@
       "name": "DeepSeek 输入页/输出页在 4 档分辨率下顶栏零重叠且无横向溢出",
       "pass": true,
       "detail": "[]"
+    },
+    {
+      "id": "C-17",
+      "name": "中文 DeepSeek审阅 文件名本地打开默认展开审阅台、仓库主文件默认纯离线",
+      "pass": true,
+      "detail": "ds_copy=True, main_off=True"
     },
     {
       "id": "ERR-00",

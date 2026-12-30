@@ -1029,7 +1029,7 @@ document.getElementById('dsRestoreOfflineBtn').addEventListener('click',()=>{dsS
 try{const savedKey=localStorage.getItem(DS_KEY_STORE);if(savedKey){document.getElementById('dsApiKey').value=savedKey;document.getElementById('dsRememberKey').checked=true}}catch(e){}
 document.getElementById('dsPromptText').value=DEFAULT_DS_PROMPT;
 dsRefreshInputJson(true);
-const initDsMode=(/ds-review|DeepSeek审阅|deepseek=1/i.test(location.pathname+location.search))?'deepseek':'offline';
+const initDsMode=(/ds-review|DeepSeek审阅|deepseek=1/i.test(decodeURIComponent(location.pathname)+location.search))?'deepseek':'offline';
 setDriveMode(initDsMode);
 
 window.__ds={
