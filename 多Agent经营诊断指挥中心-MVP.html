@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>月度经营诊断指挥中心 · v0.4.0</title>
+<title>月度经营诊断指挥中心 · v0.4.1</title>
 <style>#loader{position:absolute;inset:0;background:#07111e;display:grid;place-items:center;z-index:30;font-size:15px;color:#8fb5c9;transition:opacity .35s;pointer-events:none}#loader.done{opacity:0}</style>
 <style>
 :root{--cyan:#45e6df;--gold:#ffbf5e;--blue:#2bb5f5;--bg:#060d17;--panel:#0c1827;--line:rgba(144,183,217,.16);--muted:#8ba5b8}
@@ -341,22 +341,22 @@ bossPod.position.y=.35;
 
 // Central holographic round table
 const tableG=new T.Group();scene.add(tableG);
-const ped=new T.Mesh(new T.CylinderGeometry(1.5,1.8,.85,48),mat(0x14283c,{metalness:.5,roughness:.4}));ped.position.y=.43;tableG.add(ped);
-const top=new T.Mesh(new T.CylinderGeometry(3.05,2.85,.2,64),mat(0x1d3b54,{metalness:.6,roughness:.3}));top.position.y=.95;tableG.add(top);
-const topRim=new T.Mesh(new T.TorusGeometry(3.02,.045,10,80),glowMat(0x45e6df,.95));topRim.rotation.x=Math.PI/2;topRim.position.y=1.06;topRim.visible=false;tableG.add(topRim);
+const ped=new T.Mesh(new T.CylinderGeometry(1.5,1.8,.85,48),mat(0x14283c,{metalness:.5,roughness:.4}));ped.position.y=.43;ped.visible=false;
+const top=new T.Mesh(new T.CylinderGeometry(3.05,2.85,.2,64),mat(0x1d3b54,{metalness:.6,roughness:.3}));top.position.y=.95;top.visible=false;
+const topRim=new T.Mesh(new T.TorusGeometry(3.02,.045,10,80),glowMat(0x45e6df,.95));topRim.rotation.x=Math.PI/2;topRim.position.y=1.06;topRim.visible=false;
 
-const holoG=new T.Group();holoG.position.y=1.08;tableG.add(holoG);
+const holoG=new T.Group();holoG.position.y=0.25;tableG.add(holoG);
 const domeMat=new T.MeshStandardMaterial({color:0x2fb8b4,emissive:0x1b7f86,emissiveIntensity:.3,roughness:.28,metalness:.25,transparent:true,opacity:.72});
-const dome=new T.Mesh(new T.SphereGeometry(1.62,48,24,0,Math.PI*2,0,Math.PI/2),domeMat);
+const dome=new T.Mesh(new T.SphereGeometry(1.85,48,24,0,Math.PI*2,0,Math.PI/2),domeMat);
 dome.userData.labelId='unified-data-dome';holoG.add(dome);
-const dataAnchor=new T.Object3D();dataAnchor.position.set(0,2.72,0);tableG.add(dataAnchor);
+const dataAnchor=new T.Object3D();dataAnchor.position.set(0,2.08,0);tableG.add(dataAnchor);
 
 // 对齐/汇聚连线：从角色人物/机器人连向中央立体半球；传统为琥珀人工对齐，AI 为青色数据汇聚。
 const flowDots=[];
 function addFlow(key,offsetPhase){
   const p=podGroups[key].position;
-  const start=new T.Vector3(p.x,2.1,p.z),end=new T.Vector3(0,2.35,0);
-  const mid=new T.Vector3(p.x*.45,3.25,p.z*.45);
+  const start=new T.Vector3(p.x,1.95,p.z),end=new T.Vector3(0,1.85,0);
+  const mid=new T.Vector3(p.x*.45,2.85,p.z*.45);
   const curve=new T.QuadraticBezierCurve3(start,mid,end);
   const line=new T.Line(new T.BufferGeometry().setFromPoints(curve.getPoints(40)),new T.LineBasicMaterial({color:0x45e6df,transparent:true,opacity:.42}));
   line.visible=false;scene.add(line);
@@ -566,7 +566,7 @@ function renderStageUI(){
   $('modeStrip').innerHTML='<b>'+(mode==='ai'?'AI 指挥中心':'传统月会')+'</b>　'+(mode==='ai'?'并行体检 → 交叉核实 → 证据归因 → 决策卡':'分头做表 → 会上对数 → 经验归因 → 会议纪要');
   $('stageBar').textContent=(mode==='ai'?'AI 指挥中心｜':'传统月会｜')+copy.t;
   holoG.visible=true;
-  domeMat.color.set(mode==='ai'?0x2fb8b4:0x3d9e9c);
+  domeMat.color.set(0x2fb8b4);
   const ai=mode==='ai';
   const activeSet=ai?info.active:info.tradActive;
   for(const k of Object.keys(podGroups)){
@@ -654,6 +654,8 @@ window.__o2={
   setStage,selectAgent,placeLabels,podGroups,camera,scene,renderer,labelCount:()=>labelItems.length,get dataStatus(){return viewCopy[mode][curStage].st},get dataText(){return dataViewItem.el.textContent},get labelTexts(){return labelItems.filter(it=>it.key!=='dataView').map(it=>it.el.innerText)},get panelText(){return document.querySelector('.panel').innerText},get centralParts(){return holoG.children.length},
   get progressPct(){return parseFloat($('timelineFill').style.width)},
   get domeVisible(){return holoG.visible&&dome.visible},
+  get flatBaseVisible(){return tableG.children.some(o=>o!==holoG&&o.isMesh&&o.visible)},
+  get domeRadius(){return dome.geometry.parameters.radius},
   get outerRingsVisible(){return topRim.visible||Object.values(podGroups).some(pd=>pd.children.some(m=>m.visible&&m.geometry&&m.geometry.type==='TorusGeometry'))},
   get modelKinds(){const o={};Object.entries(podGroups).forEach(([k,g])=>o[k]=g.userData.human.visible?'human':(g.userData.robot.visible?'robot':'none'));return o},
   get labelIconKinds(){const o={};labelItems.forEach(it=>{if(it.key!=='dataView')o[it.key]=it.el.querySelector('.role-ico svg')?'svg-'+mode:'missing'});return o},

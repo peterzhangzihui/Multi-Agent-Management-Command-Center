@@ -6,9 +6,9 @@
   "results": [
     {
       "id": "C-01",
-      "name": "中央立体半球双模式一致且无球外圆圈",
+      "name": "中央立体半球双模式一致、无扁平圆底盘且无圆外圈",
       "pass": true,
-      "detail": "[{'mode': 'traditional', 'dome': True, 'rings': False, 'parts': 1}, {'mode': 'ai', 'dome': True, 'rings': False, 'parts': 1}]"
+      "detail": "[{'mode': 'traditional', 'dome': True, 'rings': False, 'parts': 1, 'base': False, 'r': 1.85}, {'mode': 'ai', 'dome': True, 'rings': False, 'parts': 1, 'base': False, 'r': 1.85}]"
     },
     {
       "id": "C-02",

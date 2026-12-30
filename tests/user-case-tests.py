@@ -31,8 +31,8 @@ with sync_playwright() as p:
     c1_rows = []
     for m in ['traditional', 'ai']:
         page.click('.mode-btn[data-mode="%s"]' % m); page.wait_for_timeout(300)
-        c1_rows.append({'mode': m, 'dome': ov('domeVisible'), 'rings': ov('outerRingsVisible'), 'parts': ov('centralParts')})
-    check('C-01', '中央立体半球双模式一致且无球外圆圈', all(r['dome'] and not r['rings'] and r['parts'] == 1 for r in c1_rows), str(c1_rows))
+        c1_rows.append({'mode': m, 'dome': ov('domeVisible'), 'rings': ov('outerRingsVisible'), 'parts': ov('centralParts'), 'base': ov('flatBaseVisible'), 'r': ov('domeRadius')})
+    check('C-01', '中央立体半球双模式一致、无扁平圆底盘且无圆外圈', all(r['dome'] and not r['rings'] and r['parts'] == 1 and not r['base'] and r['r'] >= 1.8 for r in c1_rows), str(c1_rows))
 
     # C-02
     icon_report = []
