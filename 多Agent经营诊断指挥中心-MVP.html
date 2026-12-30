@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>月度经营诊断指挥中心 · v0.3.0</title>
+<title>月度经营诊断指挥中心 · v0.4.0</title>
 <style>#loader{position:absolute;inset:0;background:#07111e;display:grid;place-items:center;z-index:30;font-size:15px;color:#8fb5c9;transition:opacity .35s;pointer-events:none}#loader.done{opacity:0}</style>
 <style>
 :root{--cyan:#45e6df;--gold:#ffbf5e;--blue:#2bb5f5;--bg:#060d17;--panel:#0c1827;--line:rgba(144,183,217,.16);--muted:#8ba5b8}
@@ -66,7 +66,7 @@ body.panel-collapsed #panelExpandBtn{display:block}
 #labelLayer{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
 #leaderSvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .agent-label{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;user-select:none;touch-action:none;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(7,19,33,.94);border:1.5px solid var(--c,#45e6df);color:#eef8ff;white-space:nowrap;display:flex;align-items:center;gap:7px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
-.agent-label .dot{width:7px;height:7px;border-radius:50%;background:var(--c,#45e6df);flex:none}
+.role-ico{width:16px;height:16px;display:grid;place-items:center;flex:none}
 .agent-label.selected{box-shadow:0 0 0 3px rgba(69,230,223,.22),0 4px 16px rgba(0,0,0,.4)}
 .agent-label.boss{background:rgba(38,27,10,.95);color:#ffe4b5;padding:8px 15px;font-size:13.5px}
 .data-label{position:absolute;left:0;top:0;pointer-events:auto;cursor:grab;user-select:none;padding:0;border-radius:10px;font-size:12px;font-weight:500;background:rgba(7,25,39,.96);border:1px solid rgba(69,230,223,.65);color:#dff8f5;white-space:normal;width:296px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.38)}
@@ -163,7 +163,7 @@ body[data-mode="traditional"] .ai-detail{display:none!important}
       <div class="lt">图例 · 视觉层级</div>
       <div class="lg-item"><svg width="28" height="10"><line x1="1" y1="5" x2="27" y2="5" stroke="#8faec4" stroke-width="1.4" stroke-dasharray="3 3"/><circle cx="3" cy="5" r="2.5" fill="none" stroke="#8faec4"/></svg><span>专员席位铭牌（虚线空心点）</span></div>
       <div class="lg-item"><svg width="28" height="10"><line x1="1" y1="5" x2="27" y2="5" stroke="#ffbf5e" stroke-width="2.2"/><circle cx="3" cy="5" r="3" fill="#ffbf5e"/></svg><span id="legendBoss">经营主管与人工决策</span></div>
-      <div class="lg-item"><svg width="28" height="10"><line x1="1" y1="5" x2="27" y2="5" stroke="#2bb5f5" stroke-width="2"/><circle cx="14" cy="5" r="2.5" fill="#2bb5f5"/></svg><span id="legendFlow">人工报表与会上核对（无自动数据流）</span></div>
+      <div class="lg-item"><svg width="28" height="10"><line id="legendFlowLine" x1="1" y1="5" x2="27" y2="5" stroke="#e8a84e" stroke-width="2"/><circle id="legendFlowDot" cx="14" cy="5" r="2.5" fill="#e8a84e"/></svg><span id="legendFlow">人工报表与会上核对（无自动数据流）</span></div>
     </div>
     <div class="stage-bar" id="stageBar">传统月会：五个部门分头做表，统一经营视图尚未形成</div>
     <div id="loader">正在构建多 Agent 指挥大厅…</div>
@@ -198,7 +198,7 @@ body[data-mode="traditional"] .ai-detail{display:none!important}
 </main>
 <footer class="controls">
   <div class="mode-switch"><button class="mode-btn active" data-mode="traditional">传统月会模式</button><button class="mode-btn" data-mode="ai">AI 指挥中心模式</button></div>
-  <div class="timeline" id="timelineBar" title="点击跳转到对应幕"><div id="timelineFill"></div></div>
+  <div class="timeline" id="timelineBar" title="点击跳转到对应步骤（四步走完为 100%）"><div id="timelineFill"></div></div>
   <div class="play-actions">
     <div class="speed-switch"><span>倍率</span><button class="speed-btn" data-rate="0.5">低</button><button class="speed-btn active" data-rate="1">中</button><button class="speed-btn" data-rate="2">高</button></div>
     <button class="p-btn" id="playBtn">▶ 演示四步</button>
@@ -296,29 +296,35 @@ function makePod(key,px,pz,isBoss){
   const lookTarget=isBoss?new T.Vector3(0,0,0):new T.Vector3(0,0,0);
   g.lookAt(lookTarget.x,0,lookTarget.z);
   const cHex=new T.Color(d.color).getHex();
-  // Platform
-  const rad=isBoss?2.9:2.05;
-  const base=new T.Mesh(new T.CylinderGeometry(rad,rad+.18,isBoss?.45:.24,32),mat(isBoss?0x263247:0x1a2d42,{roughness:.6,metalness:.4}));
-  base.position.y=isBoss?.22:.12;base.visible=false;g.add(base);
-  const rim=new T.Mesh(new T.TorusGeometry(rad-.04,.03,8,64),glowMat(cHex,.85));rim.rotation.x=Math.PI/2;rim.position.y=isBoss?.45:.25;rim.visible=false;g.add(rim);
-  // Desk console (front local +Z toward center)
-  const deskW=isBoss?2.7:2.2;
-  const desk=new T.Mesh(new T.BoxGeometry(deskW,.82,1.0),mat(d.hex,{roughness:.55,metalness:.35}));desk.position.set(0,isBoss?1.05:.78,.55);g.add(desk);
-  const deskTop=new T.Mesh(new T.BoxGeometry(deskW+.16,.07,1.12),mat(0x22384e,{roughness:.35,metalness:.55}));deskTop.position.set(0,isBoss?1.48:.98+.15,.55);g.add(deskTop);
-  // Holographic screens + 3D mini bars
-  for(const sx of [0]){
-    const board=new T.Group();board.position.set(sx,isBoss?1.92:1.48,.62);board.rotation.x=-1.08;g.add(board);
-    const frame=new T.Mesh(new T.BoxGeometry(1.36,.64,.03),glowMat(cHex,.55));board.add(frame);
-    const scr=new T.Mesh(new T.BoxGeometry(1.28,.56,.04),new T.MeshBasicMaterial({color:cHex,transparent:true,opacity:.28,depthWrite:false}));scr.position.z=.015;board.add(scr);
-    for(let bi=0;bi<3;bi++){const h=.12+((bi*7+key.length*3)%5)*.06;const bar=new T.Mesh(new T.BoxGeometry(.14,h,.06),glowMat(0xe6ffff,.9));bar.position.set(-.26+bi*.26,-.2+h/2,.04);board.add(bar)}
-  }
-  // Digital agent avatar orb + halo
-  const orbMat=new T.MeshStandardMaterial({color:cHex,emissive:cHex,emissiveIntensity:.85,roughness:.25,metalness:.2});
-  const orb=new T.Mesh(new T.SphereGeometry(isBoss?.46:.34,24,20),orbMat);orb.position.set(0,isBoss?2.85:2.18,-.55);orb.visible=false;g.add(orb);
-  const halo=new T.Mesh(new T.TorusGeometry(isBoss?.72:.52,.025,8,48),glowMat(cHex,.9));halo.position.copy(orb.position);halo.rotation.x=Math.PI/2.3;halo.visible=false;g.add(halo);
-  const baseAnchor=new T.Object3D();baseAnchor.position.set(0,isBoss?1.85:1.45,.55);g.add(baseAnchor);
-  g.userData.halo=halo;g.userData.orb=orb;g.userData.anchor=baseAnchor;
-  orbMats[key]=orbMat;
+  // 简洁角色造型：传统模式为立体人像，AI 模式为立体机器人；均不带圆形底座。
+  const skinMat=mat(isBoss?0xf0d6bc:0xe8cdb3,{roughness:.65,metalness:.05});
+  const suitCol=new T.Color(d.color).lerp(new T.Color(0xffffff),.28).getHex();const suitMat=mat(isBoss?0xc79a45:suitCol,{roughness:.55,metalness:.15});
+  const darkMat=mat(0x263442,{roughness:.6,metalness:.2});
+  const metalMat=mat(0xd7e4ee,{roughness:.32,metalness:.55});
+  const glowColor=new T.MeshBasicMaterial({color:new T.Color(d.color).getHex()});
+  const human=new T.Group();g.add(human);
+  for(const lx of [-0.2,0.2]){const leg=new T.Mesh(new T.CapsuleGeometry(0.13,0.42,6,12),darkMat);leg.position.set(lx,0.42,0);human.add(leg)}
+  const torso=new T.Mesh(new T.CapsuleGeometry(isBoss?0.5:0.44,0.55,8,20),suitMat);torso.scale.set(1.12,1,0.72);torso.position.set(0,1.12,0);human.add(torso);
+  const shirt=new T.Mesh(new T.ConeGeometry(0.16,0.32,3),mat(0xf3f6f9));shirt.position.set(0,1.47,0.31);shirt.rotation.z=Math.PI;human.add(shirt);
+  const neck=new T.Mesh(new T.CylinderGeometry(0.11,0.11,0.2,12),skinMat);neck.position.set(0,1.68,0);human.add(neck);
+  const head=new T.Mesh(new T.SphereGeometry(0.33,24,18),skinMat);head.position.set(0,2.02,0);human.add(head);
+  const hair=new T.Mesh(new T.SphereGeometry(0.34,20,10,0,Math.PI*2,0,Math.PI*0.36),darkMat);hair.position.set(0,2.1,-0.06);hair.rotation.x=-0.45;human.add(hair);
+  for(const ax of [-0.53,0.53]){const arm=new T.Mesh(new T.CapsuleGeometry(0.11,0.5,6,10),suitMat);arm.position.set(ax,1.1,0.02);arm.rotation.z=ax<0?-0.12:0.12;human.add(arm)}
+
+  const robot=new T.Group();robot.visible=false;g.add(robot);
+  for(const lx of [-0.2,0.2]){const leg=new T.Mesh(new T.CapsuleGeometry(0.12,0.32,6,10),metalMat);leg.position.set(lx,0.36,0);robot.add(leg)}
+  const rBody=new T.Mesh(new T.CylinderGeometry(0.42,0.35,0.72,24),mat(d.hex,{roughness:.4,metalness:.45}));rBody.position.set(0,1.06,0);robot.add(rBody);
+  const core=new T.Mesh(new T.CylinderGeometry(0.15,0.15,0.05,20),glowColor);core.rotation.x=Math.PI/2;core.position.set(0,1.08,0.39);robot.add(core);
+  for(const ax of [-0.52,0.52]){const arm=new T.Mesh(new T.CapsuleGeometry(0.1,0.44,6,10),metalMat);arm.position.set(ax,1.06,0);robot.add(arm)}
+  const rHead=new T.Mesh(new T.BoxGeometry(0.86,0.64,0.66),metalMat);rHead.position.set(0,1.96,0);robot.add(rHead);
+  const visor=new T.Mesh(new T.BoxGeometry(0.7,0.3,0.04),mat(0x0c1d2d,{roughness:.2,metalness:.6}));visor.position.set(0,1.96,0.34);robot.add(visor);
+  for(const ex of [-0.18,0.18]){const eye=new T.Mesh(new T.BoxGeometry(0.13,0.1,0.03),glowColor);eye.position.set(ex,1.97,0.37);robot.add(eye)}
+  for(const sx of [-0.46,0.46]){const ear=new T.Mesh(new T.CylinderGeometry(0.11,0.11,0.1,16),metalMat);ear.rotation.z=Math.PI/2;ear.position.set(sx,1.96,0);robot.add(ear)}
+  const ant=new T.Mesh(new T.CylinderGeometry(0.025,0.025,0.28,8),metalMat);ant.position.set(0,2.42,0);robot.add(ant);
+  const tip=new T.Mesh(new T.SphereGeometry(0.075,12,10),glowColor);tip.position.set(0,2.58,0);robot.add(tip);
+
+  const baseAnchor=new T.Object3D();baseAnchor.position.set(0,2.5,0);g.add(baseAnchor);
+  g.userData.human=human;g.userData.robot=robot;g.userData.anchor=baseAnchor;
   g.traverse(o=>{if(o.isMesh){o.userData.agentKey=key;clickable.push(o)}});
   podGroups[key]=g;
   return g;
@@ -337,27 +343,28 @@ bossPod.position.y=.35;
 const tableG=new T.Group();scene.add(tableG);
 const ped=new T.Mesh(new T.CylinderGeometry(1.5,1.8,.85,48),mat(0x14283c,{metalness:.5,roughness:.4}));ped.position.y=.43;tableG.add(ped);
 const top=new T.Mesh(new T.CylinderGeometry(3.05,2.85,.2,64),mat(0x1d3b54,{metalness:.6,roughness:.3}));top.position.y=.95;tableG.add(top);
-const topRim=new T.Mesh(new T.TorusGeometry(3.02,.045,10,80),glowMat(0x45e6df,.95));topRim.rotation.x=Math.PI/2;topRim.position.y=1.06;tableG.add(topRim);
+const topRim=new T.Mesh(new T.TorusGeometry(3.02,.045,10,80),glowMat(0x45e6df,.95));topRim.rotation.x=Math.PI/2;topRim.position.y=1.06;topRim.visible=false;tableG.add(topRim);
 
 const holoG=new T.Group();holoG.position.y=1.08;tableG.add(holoG);
-const dome=new T.Mesh(new T.SphereGeometry(1.6,40,18,0,Math.PI*2,0,Math.PI/2),new T.MeshBasicMaterial({color:0x45e6df,transparent:true,opacity:.2,side:T.DoubleSide,depthWrite:false}));
+const domeMat=new T.MeshStandardMaterial({color:0x2fb8b4,emissive:0x1b7f86,emissiveIntensity:.3,roughness:.28,metalness:.25,transparent:true,opacity:.72});
+const dome=new T.Mesh(new T.SphereGeometry(1.62,48,24,0,Math.PI*2,0,Math.PI/2),domeMat);
 dome.userData.labelId='unified-data-dome';holoG.add(dome);
-const dataAnchor=new T.Object3D();dataAnchor.position.set(0,2.75,0);tableG.add(dataAnchor);
+const dataAnchor=new T.Object3D();dataAnchor.position.set(0,2.72,0);tableG.add(dataAnchor);
 
-// Data convergence curves from each agent to central view + moving particles
+// 对齐/汇聚连线：从角色人物/机器人连向中央立体半球；传统为琥珀人工对齐，AI 为青色数据汇聚。
 const flowDots=[];
-function addFlow(key,colorHex,offsetPhase){
-  const g=podGroups[key];
-  const p0=new T.Vector3();g.userData.anchor.getWorldPosition(p0);
-  const mid=p0.clone().lerp(new T.Vector3(0,3.2,0),.5);mid.y+=2.0;
-  const curve=new T.QuadraticBezierCurve3(new T.Vector3(p0.x*.88,1.8,p0.z*.88),mid,new T.Vector3(0,2.6,0));
-  const pts=curve.getPoints(40);
-  const line=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:colorHex,transparent:true,opacity:.28}));
-  scene.add(line);flowCurves.push({line,key});
-  for(let j=0;j<3;j++){const dot=new T.Mesh(new T.SphereGeometry(.085,10,8),new T.MeshBasicMaterial({color:colorHex,transparent:true,opacity:.9}));scene.add(dot);flowDots.push({mesh:dot,curve,offset:offsetPhase+j/3,key})}
+function addFlow(key,offsetPhase){
+  const p=podGroups[key].position;
+  const start=new T.Vector3(p.x,2.1,p.z),end=new T.Vector3(0,2.35,0);
+  const mid=new T.Vector3(p.x*.45,3.25,p.z*.45);
+  const curve=new T.QuadraticBezierCurve3(start,mid,end);
+  const line=new T.Line(new T.BufferGeometry().setFromPoints(curve.getPoints(40)),new T.LineBasicMaterial({color:0x45e6df,transparent:true,opacity:.42}));
+  line.visible=false;scene.add(line);
+  const rec={line,key,curve,color:0x45e6df};flowCurves.push(rec);
+  for(let j=0;j<2;j++){const dot=new T.Mesh(new T.SphereGeometry(.09,10,8),new T.MeshBasicMaterial({color:0x45e6df,transparent:true,opacity:.95}));dot.visible=false;scene.add(dot);flowDots.push({mesh:dot,curve,offset:offsetPhase+j*.5,key})}
 }
-agentOrder.forEach((k,i)=>addFlow(k,new T.Color(agentData[k].color).getHex(),i*.17));
-addFlow('boss',0xffbf5e,.4);
+agentOrder.forEach((k,i)=>addFlow(k,i*.17));
+addFlow('boss',.4);
 
 // DOM labels
 const labelLayer=$('labelLayer'),svg=$('leaderSvg');
@@ -367,7 +374,7 @@ let savedLabelPos={};try{savedLabelPos=JSON.parse(localStorage.getItem(LABEL_STO
 function saveLabelPositions(){try{const o={};labelItems.forEach(it=>{if(it.manual)o[it.key]={nx:(it.x+it.w/2)/stageEl.clientWidth,ny:(it.y+it.h/2)/stageEl.clientHeight}});localStorage.setItem(LABEL_STORE,JSON.stringify(o))}catch(_){}}
 function makeLabel(key,text,cls,colorVar,prefX,prefY){
   const el=document.createElement('div');el.className=cls;el.style.setProperty('--c',colorVar||'#45e6df');el.dataset.key=key;
-  if(cls.includes('agent-label'))el.innerHTML='<span class="dot"></span><span>'+text+'</span>';else el.textContent=text;
+  if(cls.includes('agent-label'))el.innerHTML='<span class="role-ico"></span><span class="lbl-text">'+text+'</span>';else el.textContent=text;
   labelLayer.appendChild(el);
   const line=document.createElementNS('http://www.w3.org/2000/svg','line');svg.appendChild(line);
   const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');svg.appendChild(dot);
@@ -481,7 +488,7 @@ canvas.addEventListener('pointerup',e=>{
   if(Math.hypot(e.clientX-downX,e.clientY-downY)>6)return;
   const r=canvas.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
   ray.setFromCamera(mouse,camera);const hits=ray.intersectObjects(clickable,false);
-  if(hits.length&&hits[0].object.userData.agentKey)selectAgent(hits[0].object.userData.agentKey);
+  const h=hits.find(x=>{let o=x.object;while(o){if(!o.visible)return false;o=o.parent}return true});if(h&&h.object.userData.agentKey)selectAgent(h.object.userData.agentKey);
 });
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom*=e.deltaY>0?.93:1.075;zoom=Math.max(.65,Math.min(2.2,zoom));updateCamera()},{passive:false});
 function resetCamera(){theta=0;phi=.72;zoom=1;updateCamera()}
@@ -506,16 +513,20 @@ $('panelExpandBtn').onclick=()=>{document.body.classList.remove('panel-collapsed
 // Stage preview logic
 const stageInfo=[
   {active:['sales','market','supply','finance','prod'],
-   trad:{t:'五个部门分头做表，指标口径等待核对',s:'销售、市场、供应链、财务、生产分别整理报表，月底会上逐一汇报。'},
+   tradActive:['sales','supply','finance','boss'],
+   trad:{t:'三个异常部门先向经营主管汇报对齐',s:'销售、供应链、财务带着初步异常报表向经营主管对齐；市场与生产先整理底稿。'},
    ai:{t:'五个 Agent 并行体检，异常指标同步进场',s:'五个专业 Agent 同时读取本部门指标，先发现异常，再把证据送往统一经营数据视图。'}},
   {active:['sales','market','finance'],
-   trad:{t:'会上逐条对数，跨部门事实靠人工确认',s:'同一客户、产品和订单要反复追问与补表；耗时较长，仍可能留下口径分歧。'},
+   tradActive:['sales','market','finance','boss'],
+   trad:{t:'拉入市场部门，四方围绕客户与毛利核对',s:'销售、市场、财务与经营主管围拢核对客户延期、渠道分流和低毛利订单口径。'},
    ai:{t:'Agent 交叉核实证据，形成同一事实底座',s:'销售、市场与财务围绕客户延期、渠道结构和订单毛利互相校验，结论可追溯。'}},
   {active:['boss','supply','finance'],
-   trad:{t:'主管凭汇报与经验归因，主因次因难追溯',s:'问题被归为老品、客户或价格，但每个判断对应的证据没有完整呈现。'},
+   tradActive:['supply','prod','finance','boss'],
+   trad:{t:'拉入生产部门，四方核对积压与成本归因',s:'供应链、生产、财务与经营主管汇总老品库存、排产负荷与毛利下滑的原因。'},
    ai:{t:'主管 Agent 汇总证据链，定位三大根因',s:'主管 Agent 不替代人拍板，而是把五路证据对齐，区分主因、次因与影响程度。'}},
   {active:['boss'],
-   trad:{t:'形成会议纪要，责任与复盘靠人工跟进',s:'会上明确大致方向，会后再人工分派任务、记录责任人和追问复盘时点。'},
+   tradActive:['sales','market','supply','finance','prod','boss'],
+   trad:{t:'六方拉齐责任分工，会议纪要人工跟进',s:'经营主管与五个专员全部对齐下月任务、责任人及复盘时点，汇总为会议纪要。'},
    ai:{t:'生成一页式经营决策卡，管理者确认后执行',s:'输出三项关键动作、责任角色与复盘时点；AI 给建议，最终经营决策仍由管理者确认。'}}
 ];
 const viewCopy={
@@ -548,25 +559,45 @@ function renderStageUI(){
   document.body.dataset.mode=mode;
   $('panelTitle').textContent=mode==='ai'?'Agent 角色与诊断详情':'人工角色与月会流程';
   $('legendBoss').textContent=mode==='ai'?'主管 Agent 与核心决策':'经营主管与人工决策';
-  $('legendFlow').textContent=mode==='ai'?'数据汇聚流向统一经营视图':'人工报表与会上核对（无自动数据流）';
+  
   $('tradCurrent').textContent=copy.t+'。'+copy.s;
   $('panelNote').textContent=mode==='ai'?'数据关系：五个专员 Agent 提供指标与证据，主管 Agent 汇总归因；最终经营决策由管理者确认。':'当前为人工月会：五个业务专员整理报表，经营主管主持核对与决策；席位仅展示人工分工，不开放智能体诊断卡。';
   $('sceneTitle').textContent=copy.t;$('sceneSub').textContent=copy.s;
   $('modeStrip').innerHTML='<b>'+(mode==='ai'?'AI 指挥中心':'传统月会')+'</b>　'+(mode==='ai'?'并行体检 → 交叉核实 → 证据归因 → 决策卡':'分头做表 → 会上对数 → 经验归因 → 会议纪要');
   $('stageBar').textContent=(mode==='ai'?'AI 指挥中心｜':'传统月会｜')+copy.t;
-  holoG.visible=mode==='ai';topRim.material.color.set(mode==='ai'?0x45e6df:0xffbf5e);
-  flowCurves.forEach(f=>{f.line.visible=mode==='ai'&&info.active.includes(f.key);f.line.material.opacity=.3});
-  flowDots.forEach(f=>{f.mesh.visible=mode==='ai'&&info.active.includes(f.key)});
-  renderDataView();
-  $('timelineFill').style.width=((curStage+.5)/4*100)+'%';
-  $('playBtn').textContent=playing?'Ⅱ 暂停':(curStage>=3?'↻ 再次演示':'▶ 演示四步');
-  for(const k of Object.keys(orbMats)){
-    const on=info.active.includes(k);
-    orbMats[k].emissiveIntensity=on?1.25:.45;
-    podGroups[k].scale.setScalar(on?1.03:1);
+  holoG.visible=true;
+  domeMat.color.set(mode==='ai'?0x2fb8b4:0x3d9e9c);
+  const ai=mode==='ai';
+  const activeSet=ai?info.active:info.tradActive;
+  for(const k of Object.keys(podGroups)){
+    const pd=podGroups[k],on=activeSet.includes(k);
+    pd.userData.human.visible=!ai;pd.userData.robot.visible=ai;
+    pd.scale.setScalar(on?1.2:1.08);
   }
-  labelItems.forEach(it=>{if(agentData[it.key]){const nm=mode==='ai'?(it.key==='boss'?'主管 Agent · 经营总指挥':agentData[it.key].name):humanRoleNames[it.key];it.el.querySelector('span:last-child').textContent=nm;it.el.style.opacity=info.active.includes(it.key)?'1':'.72';it.el.classList.toggle('selected',mode==='ai'&&it.key===selectedKey)}});
-  if(mode==='ai')selectAgent(selectedKey);
+  flowCurves.forEach(f=>{
+    const on=activeSet.includes(f.key);f.line.visible=on;
+    f.line.material.color.set(ai?0x45e6df:0xe8a84e);f.line.material.opacity=on?.52:0;
+  });
+  flowDots.forEach(f=>{
+    const on=activeSet.includes(f.key);f.mesh.visible=on;
+    f.mesh.material.color.set(ai?0x5ff5ec:0xffcb78);
+  });
+  renderDataView();
+  $('timelineFill').style.width=((curStage+1)/4*100)+'%';
+  $('timelineBar').title='当前完成 '+((curStage+1)/4*100)+'%（四步走完为 100%）';
+  $('playBtn').textContent=playing?'Ⅱ 暂停':(curStage>=3?'↻ 再次演示':'▶ 演示四步');
+  $('legendFlow').textContent=ai?'青色线＝Agent 数据实时汇入半球':'琥珀线＝人工对齐汇报汇入半球';$('legendFlowLine').setAttribute('stroke',ai?'#45e6df':'#e8a84e');$('legendFlowDot').setAttribute('fill',ai?'#45e6df':'#e8a84e');
+  const iconSvg=isAI=>isAI
+    ?'<svg width="16" height="16" viewBox="0 0 20 20"><rect x="3" y="6" width="14" height="10" rx="2.5" fill="none" stroke="var(--c)" stroke-width="1.7"/><line x1="10" y1="6" x2="10" y2="2.5" stroke="var(--c)" stroke-width="1.6"/><circle cx="10" cy="2" r="1.2" fill="var(--c)"/><rect x="6" y="9.5" width="2.4" height="2" rx=".6" fill="var(--c)"/><rect x="11.6" y="9.5" width="2.4" height="2" rx=".6" fill="var(--c)"/></svg>'
+    :'<svg width="16" height="16" viewBox="0 0 20 20"><circle cx="10" cy="5.6" r="3.2" fill="none" stroke="var(--c)" stroke-width="1.7"/><path d="M3.6 16.8c.7-3.6 3.2-5.4 6.4-5.4s5.7 1.8 6.4 5.4" fill="none" stroke="var(--c)" stroke-width="1.7" stroke-linecap="round"/></svg>';
+  labelItems.forEach(it=>{if(agentData[it.key]){
+    const nm=ai?(it.key==='boss'?'主管 Agent · 经营总指挥':agentData[it.key].name):humanRoleNames[it.key];
+    it.el.querySelector('.lbl-text').textContent=nm;
+    if(it.el.dataset.icoMode!==mode){it.el.querySelector('.role-ico').innerHTML=iconSvg(ai);it.el.dataset.icoMode=mode}
+    it.el.style.opacity=activeSet.includes(it.key)?'1':'.68';
+    it.el.classList.toggle('selected',ai&&it.key===selectedKey);
+  }});
+  if(ai)selectAgent(selectedKey);
 }
 function setStage(i){curStage=Math.max(0,Math.min(3,i));stageClock=0;if(curStage===3)playing=false;renderStageUI();onStoryStageSound(curStage)}
 document.querySelectorAll('.stage-step').forEach(b=>b.addEventListener('click',()=>{playing=false;setStage(Number(b.dataset.stage))}));
@@ -607,10 +638,9 @@ function animate(){
   requestAnimationFrame(animate);
   const dt=Math.min(.1,clock.getDelta());tAcc+=dt;
   if(playing){stageClock+=dt*speedRate;if(stageClock>=4.2){stageClock=0;if(curStage>=3){playing=false;soundPausedByUser=true;applyPauseState();renderStageUI()}else setStage(curStage+1)}}
-  dome.material.opacity=.19+.025*Math.sin(tAcc*1.4);
-  for(const k of Object.keys(podGroups)){const pd=podGroups[k];pd.userData.halo.rotation.z=tAcc*.8;pd.userData.orb.position.y=(k==='boss'?2.85:2.18)+Math.sin(tAcc*2+(k.length))*.06}
-  const flowSpeed=.22;
-  for(const f of flowDots){const u=(tAcc*flowSpeed+f.offset)%1;f.curve.getPoint(u,f.mesh.position);f.mesh.material.opacity=.95}
+  domeMat.emissiveIntensity=.28+.05*Math.sin(tAcc*1.4);
+  const flowSpeed=mode==='ai'?.22:.09;
+  for(const f of flowDots){const u=(tAcc*flowSpeed+f.offset)%1;f.curve.getPoint(u,f.mesh.position)}
   renderer.render(scene,camera);
   placeLabels();
 }
@@ -621,7 +651,15 @@ animate();
 
 window.__o2={
   get stage(){return curStage},get playing(){return playing},get mode(){return mode},get selected(){return selectedKey},
-  setStage,selectAgent,podGroups,camera,scene,renderer,labelCount:()=>labelItems.length,get dataStatus(){return viewCopy[mode][curStage].st},get dataText(){return dataViewItem.el.textContent},get labelTexts(){return labelItems.filter(it=>it.key!=='dataView').map(it=>it.el.innerText)},get panelText(){return document.querySelector('.panel').innerText},get centralParts(){return holoG.children.length}
+  setStage,selectAgent,placeLabels,podGroups,camera,scene,renderer,labelCount:()=>labelItems.length,get dataStatus(){return viewCopy[mode][curStage].st},get dataText(){return dataViewItem.el.textContent},get labelTexts(){return labelItems.filter(it=>it.key!=='dataView').map(it=>it.el.innerText)},get panelText(){return document.querySelector('.panel').innerText},get centralParts(){return holoG.children.length},
+  get progressPct(){return parseFloat($('timelineFill').style.width)},
+  get domeVisible(){return holoG.visible&&dome.visible},
+  get outerRingsVisible(){return topRim.visible||Object.values(podGroups).some(pd=>pd.children.some(m=>m.visible&&m.geometry&&m.geometry.type==='TorusGeometry'))},
+  get modelKinds(){const o={};Object.entries(podGroups).forEach(([k,g])=>o[k]=g.userData.human.visible?'human':(g.userData.robot.visible?'robot':'none'));return o},
+  get labelIconKinds(){const o={};labelItems.forEach(it=>{if(it.key!=='dataView')o[it.key]=it.el.querySelector('.role-ico svg')?'svg-'+mode:'missing'});return o},
+  get connectedKeys(){return flowCurves.filter(f=>f.line.visible).map(f=>f.key).sort()},
+  get tradActive(){return stageInfo[curStage].tradActive.slice().sort()},
+  get aiActive(){return stageInfo[curStage].active.slice().sort()}
 };
 })();
 
