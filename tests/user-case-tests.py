@@ -204,14 +204,109 @@ with sync_playwright() as p:
       const r = document.querySelector('#sandboxBackCard').getBoundingClientRect();
       const pr = document.querySelector('.panel').getBoundingClientRect();
       const t = document.querySelector('.brand-sub').textContent;
-      return r.right <= pr.right + 1 && r.width > 180 && document.title.includes('v1.0.0') && t.includes('v1.0.0');
+      return r.right <= pr.right + 1 && r.width > 180 && document.title.includes('v1.0.1') && t.includes('v1.0.1');
     }""")
-    import os as _os
-    local_abs = _os.path.normpath(_os.path.join(_os.path.dirname(_os.path.abspath('多Agent经营诊断指挥中心-MVP.html')), bk_local))
-    # compute from test script directory
-    local_abs2 = _os.path.normpath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', bk_local))
-    ok_local = _os.path.isfile(local_abs2)
-    check('C-11', '双向联动：返回企业沙盘入口有效、右栏不溢出且版本标识 v1.0.0', bool(ok_link and ok_local and bk_on and 'app_17mya26x4yc' in bk_on), f'local_exists={ok_local}')
+    ok_guard = page.evaluate("document.querySelector('#backSandboxLocal').getAttribute('data-lg-guard')==='1' && document.querySelector('#backSandboxLocal').getAttribute('href')==='#' && !!window.__linkGuard && window.__linkGuard.config.candidates.length>=4")
+    check('C-11', '双向联动：返回企业沙盘入口防呆挂载、右栏不溢出且版本标识 v1.0.1', bool(ok_link and ok_guard and bk_local=='#' and bk_on and 'app_17mya26x4yc' in bk_on), f'bk_local={bk_local}, ok_guard={ok_guard}')
+
+    # C-12 用户反馈 Bug 回归测试：「本机离线打开」在在线页/本地有文件/本地缺文件三种场景下均不出现「应用不存在」
+    import http.server, threading, functools, tempfile, shutil
+    lg_ok = True; lg_msgs = []
+    # 1) 模拟在线网页（http:// 协议，外部请求全部阻断，仅本地回环服务）
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=os.path.dirname(HTML_PATH) if 'HTML_PATH' in globals() else ROOT))
+    port = srv.server_address[1]
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        ctx_on = browser.new_context(viewport={'width': 1366, 'height': 768}, offline=False)
+        ctx_on.route('**/*', lambda route: route.continue_() if '127.0.0.1' in route.request.url else route.abort())
+        pg_on = ctx_on.new_page()
+        on_errs = []
+        pg_on.on('pageerror', lambda e: on_errs.append(str(e)))
+        pg_on.goto('http://127.0.0.1:%d/' % port + '多Agent经营诊断指挥中心-MVP.html')
+        pg_on.wait_for_function("getComputedStyle(document.querySelector('#loader')).opacity==='0'", timeout=20000)
+        pg_on.locator('#backSandboxLocal').scroll_into_view_if_needed(); pg_on.wait_for_timeout(150)
+        pages_before = len(ctx_on.pages)
+        pg_on.click('#backSandboxLocal'); pg_on.wait_for_timeout(500)
+        m_vis = pg_on.evaluate("document.querySelector('#linkGuardModal').classList.contains('show')")
+        why_ok = pg_on.evaluate("document.querySelector('#lgWhyText').textContent.includes('在线网页版')")
+        on_url_ok = 'app_17mya26x4yc' in pg_on.get_attribute('#lgOnlineBtn', 'href')
+        win_path_ok = 'D:\\ZLS\\Documents\\Douyin' in pg_on.inner_text('#lgWinPathText') if False else pg_on.inner_text('#lgWinPathText').startswith('D:')
+        url_stayed = '/app/app_17mybhwejzf' not in pg_on.url and pg_on.url.endswith('.html')
+        if not (m_vis and why_ok and on_url_ok and win_path_ok and url_stayed and len(ctx_on.pages) == pages_before and not on_errs):
+            lg_ok = False; lg_msgs.append(('online', m_vis, why_ok, on_url_ok, url_stayed, len(ctx_on.pages), on_errs))
+        pg_on.screenshot(path=os.path.join(ROOT, 'tests', 'screenshots', 'c12-online-local-open-guide.png'))
+        pg_on.keyboard.press('Escape'); pg_on.wait_for_timeout(150)
+        if pg_on.evaluate("document.querySelector('#linkGuardModal').classList.contains('show')"):
+            lg_ok = False; lg_msgs.append('ESC did not close modal')
+        ctx_on.close()
+    finally:
+        srv.shutdown(); srv.server_close()
+
+    # 2) 本地 file:// 且目标文件存在：应直接打开新标签页并跳到本地沙盘，不弹窗
+    base_tmp = tempfile.mkdtemp(prefix='lg-opt2-layout-')
+    try:
+        d2 = os.path.join(base_tmp, '多Agent协同'); d1 = os.path.join(base_tmp, '数字孪生')
+        os.makedirs(d2); os.makedirs(d1)
+        shutil.copyfile(os.path.join(ROOT, '多Agent经营诊断指挥中心-MVP.html'), os.path.join(d2, '多Agent经营诊断指挥中心-MVP-v1.0.1.html'))
+        target_html = os.path.join(d1, '一张订单的两种旅程-MVP-v1.1.1.html')
+        open(target_html, 'w', encoding='utf-8').write('<!doctype html><meta charset="utf-8"><title>订单沙盘OK</title><body>订单沙盘目标页</body>')
+        pg_l = page.context.new_page()
+        l_errs = []
+        pg_l.on('pageerror', lambda e: l_errs.append(str(e)))
+        pg_l.goto('file://' + os.path.join(d2, '多Agent经营诊断指挥中心-MVP-v1.0.1.html'))
+        pg_l.wait_for_function("getComputedStyle(document.querySelector('#loader')).opacity==='0'", timeout=20000)
+        pg_l.locator('#backSandboxLocal').scroll_into_view_if_needed()
+        pg_l.click('#backSandboxLocal')
+        page.context.pages[-1].wait_for_timeout(300)
+        found_pg = None
+        for _ in range(30):
+            for cand in page.context.pages:
+                if '一张订单的两种旅程-MVP-v1.1.1.html' in __import__('urllib.parse', fromlist=['unquote']).unquote(cand.url):
+                    found_pg = cand; break
+            if found_pg: break
+            page.wait_for_timeout(150)
+        if found_pg is None:
+            lg_ok = False; lg_msgs.append(('local-found popup missing', [p.url for p in page.context.pages]))
+        else:
+            found_pg.wait_for_timeout(400)
+            if found_pg.inner_text('body') != '订单沙盘目标页':
+                lg_ok = False; lg_msgs.append('popup did not load local target')
+            found_pg.close()
+        modal_shown_after_found = pg_l.evaluate("document.querySelector('#linkGuardModal') && document.querySelector('#linkGuardModal').classList.contains('show')")
+        if modal_shown_after_found or l_errs:
+            lg_ok = False; lg_msgs.append(('local-found modal/error', modal_shown_after_found, l_errs))
+        pg_l.close()
+    finally:
+        shutil.rmtree(base_tmp, ignore_errors=True)
+
+    # 3) 本地 file:// 但目标文件缺失：应弹出指引框，预开标签页自动关闭，绝不跳到报错页
+    iso_dir = tempfile.mkdtemp(prefix='lg-iso-')
+    deep_dir = os.path.join(iso_dir, 'a', 'b', 'c')
+    try:
+        os.makedirs(deep_dir)
+        lone_html = os.path.join(deep_dir, '多Agent经营诊断指挥中心-MVP-v1.0.1.html')
+        shutil.copyfile(os.path.join(ROOT, '多Agent经营诊断指挥中心-MVP.html'), lone_html)
+        pages_before_lone = len(page.context.pages)
+        pg_lone = page.context.new_page()
+        lone_errs = []
+        pg_lone.on('pageerror', lambda e: lone_errs.append(str(e)))
+        pg_lone.goto('file://' + lone_html)
+        pg_lone.wait_for_function("getComputedStyle(document.querySelector('#loader')).opacity==='0'", timeout=20000)
+        pg_lone.locator('#backSandboxLocal').scroll_into_view_if_needed()
+        pg_lone.click('#backSandboxLocal')
+        shown = False
+        for _ in range(30):
+            pg_lone.wait_for_timeout(150)
+            if pg_lone.evaluate("document.querySelector('#linkGuardModal') && document.querySelector('#linkGuardModal').classList.contains('show')"):
+                shown = True; break
+        pg_lone.wait_for_timeout(600)
+        pages_after_lone = len(page.context.pages)
+        if not (shown and pages_after_lone == pages_before_lone + 1 and not lone_errs):
+            lg_ok = False; lg_msgs.append(('local-missing', shown, pages_before_lone, pages_after_lone, lone_errs))
+        pg_lone.close()
+    finally:
+        shutil.rmtree(iso_dir, ignore_errors=True)
+    check('C-12', '本机离线打开防呆：在线页弹路径/在线指引不跳转、本地有文件直达、本地缺文件给提示不白屏', lg_ok, str(lg_msgs))
 
     check('ERR-00', '全流程 0 运行时异常', len(errors) == 0, str(errors))
     ctx.close(); browser.close()

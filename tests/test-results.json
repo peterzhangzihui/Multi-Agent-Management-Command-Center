@@ -1,6 +1,6 @@
 {
-  "total": 16,
-  "passed": 16,
+  "total": 17,
+  "passed": 17,
   "failed": 0,
   "all_pass": true,
   "results": [
@@ -90,9 +90,15 @@
     },
     {
       "id": "C-11",
-      "name": "双向联动：返回企业沙盘入口有效、右栏不溢出且版本标识 v1.0.0",
+      "name": "双向联动：返回企业沙盘入口防呆挂载、右栏不溢出且版本标识 v1.0.1",
       "pass": true,
-      "detail": "local_exists=True"
+      "detail": "bk_local=#, ok_guard=True"
+    },
+    {
+      "id": "C-12",
+      "name": "本机离线打开防呆：在线页弹路径/在线指引不跳转、本地有文件直达、本地缺文件给提示不白屏",
+      "pass": true,
+      "detail": "[]"
     },
     {
       "id": "ERR-00",

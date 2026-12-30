@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>月度经营诊断指挥中心 · v1.0.0</title>
+<title>月度经营诊断指挥中心 · v1.0.1</title>
 <style>#loader{position:absolute;inset:0;background:#07111e;display:grid;place-items:center;z-index:30;font-size:15px;color:#8fb5c9;transition:opacity .35s;pointer-events:none}#loader.done{opacity:0}</style>
 <style>
 :root{--cyan:#45e6df;--gold:#ffbf5e;--blue:#2bb5f5;--bg:#060d17;--panel:#0c1827;--line:rgba(144,183,217,.16);--muted:#8ba5b8}
@@ -131,7 +131,7 @@ body[data-mode="traditional"] .ai-detail{display:none!important}
         <circle cx="16" cy="16" r="2" fill="#45e6df"/>
       </svg>
     </div>
-    <span class="brand-sub">多 Agent 指挥中心（经营诊断版） · v1.0.0</span>
+    <span class="brand-sub">多 Agent 指挥中心（经营诊断版） · v1.0.1</span>
   </div>
   <div class="title main-center-title">月度经营诊断指挥中心</div>
   <div class="top-actions">
@@ -198,8 +198,8 @@ body[data-mode="traditional"] .ai-detail{display:none!important}
       <div style="font-size:11px;line-height:1.6;color:#b8ccd8;margin-bottom:8px">指挥中心是流程放大镜。想看一张 500 台订单从接单到交付的全流程堵点，返回《一张订单的两种旅程》沙盘。</div>
       <div style="display:flex;gap:7px;flex-wrap:wrap">
         <a href="https://4kgfdfw38t2jc.doubao.link/app/app_17mya26x4yc" target="_blank" rel="noopener" id="backSandboxOnline" style="text-decoration:none;background:rgba(255,191,94,.14);border:1px solid rgba(255,191,94,.5);color:#ffd58f;font-size:11px;padding:6px 10px;border-radius:7px">在线打开订单沙盘 ↗</a>
-        <a href="../一张订单的两种旅程-MVP.html" target="_blank" rel="noopener" id="backSandboxLocal" style="text-decoration:none;border:1px solid rgba(160,190,215,.28);color:#c8d9e5;font-size:11px;padding:6px 10px;border-radius:7px">本机离线打开</a>
-      </div>
+        <a href="#" id="backSandboxLocal" style="text-decoration:none;border:1px solid rgba(160,190,215,.28);color:#c8d9e5;font-size:11px;padding:6px 10px;border-radius:7px">本机离线打开</a>
+      </div><div style="font-size:10px;color:#8ea8ba;margin-top:6px;line-height:1.5">本地离线版双击自动找沙盘；在线版点此按钮会给出本机文件路径与在线直达方式。</div>
     </div>
   </aside>
   <button id="panelExpandBtn" title="展开右侧详情面板">◀ 展开面板</button>
@@ -671,6 +671,120 @@ window.__o2={
   get tradActive(){return stageInfo[curStage].tradActive.slice().sort()},
   get aiActive(){return stageInfo[curStage].active.slice().sort()}
 };
+})();
+
+
+
+// ===== 跨作品本机离线打开保护组件（修复在线点击报「应用不存在」） =====
+(function(){
+  var LG = {"title": "一张订单的两种旅程 · 企业AI数字孪生沙盘", "onlineUrl": "https://4kgfdfw38t2jc.doubao.link/app/app_17mya26x4yc", "winPath": "D:\\ZLS\\Documents\\Douyin\\3D创作\\数字孪生\\一张订单的两种旅程-MVP-v1.1.1.html", "gitUrl": "https://github.com/peterzhangzihui/Enterprise-Digital-Twin-Sandbox/blob/v1.1.1/%E4%B8%80%E5%BC%A0%E8%AE%A2%E5%8D%95%E7%9A%84%E4%B8%A4%E7%A7%8D%E6%97%85%E7%A8%8B-MVP.html", "candidates": ["../数字孪生/一张订单的两种旅程-MVP-v1.1.1.html", "./一张订单的两种旅程-MVP-v1.1.1.html", "../一张订单的两种旅程-MVP-v1.1.1.html", "../一张订单的两种旅程-MVP.html", "../../一张订单的两种旅程-MVP.html"]};
+  var lgModal=null, lgCopyTimer=null;
+  function inject(){
+    if(document.getElementById('linkGuardModal'))return;
+    var st=document.createElement('style');
+    st.textContent=`
+      .lg-mask{position:fixed;inset:0;background:rgba(2,8,18,.72);backdrop-filter:blur(4px);z-index:99999;display:none;align-items:center;justify-content:center;padding:20px}
+      .lg-mask.show{display:flex}
+      .lg-card{width:min(560px,94vw);max-height:88vh;overflow:auto;background:linear-gradient(160deg,#102336,#091421);border:1px solid #ffbf5e66;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.6);padding:22px 24px;color:#eaf4fb;font-family:inherit}
+      .lg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+      .lg-title{font-size:17px;font-weight:700;color:#fff;line-height:1.4}
+      .lg-x{background:none;border:1px solid rgba(160,190,215,.3);color:#bcd4e3;width:30px;height:30px;border-radius:8px;font-size:18px;cursor:pointer;line-height:1}
+      .lg-why{font-size:13px;line-height:1.7;color:#cfe2ef;background:rgba(255,191,94,.09);border:1px solid #ffbf5e44;border-radius:10px;padding:10px 12px;margin-bottom:14px}
+      .lg-opt{border:1px solid rgba(144,183,217,.2);border-radius:11px;padding:12px 13px;margin-bottom:10px;background:rgba(255,255,255,.025)}
+      .lg-opt-t{font-size:13.5px;font-weight:700;color:#f3f8fc;margin-bottom:5px}
+      .lg-opt-d{font-size:12px;color:#a8c2d2;line-height:1.6;margin-bottom:9px}
+      .lg-btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+      .lg-btn{display:inline-block;text-decoration:none;border:0;cursor:pointer;font-size:12.5px;font-weight:700;padding:8px 14px;border-radius:8px;line-height:1.3}
+      .lg-btn-pri{background:#ffbf5e;color:#07121e}
+      .lg-btn-sec{background:rgba(255,255,255,.06);color:#d8e8f2;border:1px solid rgba(160,190,215,.3)}
+      .lg-path{font-family:Consolas,monospace;font-size:11.5px;background:#050d17;border:1px solid rgba(144,183,217,.25);color:#bfe6f5;padding:8px 10px;border-radius:7px;overflow-wrap:anywhere;word-break:normal;margin-bottom:8px;user-select:all}
+    `;
+    document.head.appendChild(st);
+    lgModal=document.createElement('div');
+    lgModal.className='lg-mask';lgModal.id='linkGuardModal';lgModal.setAttribute('role','dialog');lgModal.setAttribute('aria-modal','true');
+    lgModal.innerHTML=`
+      <div class="lg-card">
+        <div class="lg-head"><div class="lg-title">如何打开《${LG.title}》</div><button type="button" class="lg-x" id="lgCloseBtn" aria-label="关闭">×</button></div>
+        <div class="lg-why" id="lgWhyText"></div>
+        <div class="lg-opt">
+          <div class="lg-opt-t">方式一：直接在线打开（推荐，最快）</div>
+          <div class="lg-opt-d">无需本地文件，任何电脑直接打开在线版本，体验与画面完全一致。</div>
+          <div class="lg-btn-row"><a class="lg-btn lg-btn-pri" id="lgOnlineBtn" href="${LG.onlineUrl}" target="_blank" rel="noopener">立即在线打开 ↗</a></div>
+        </div>
+        <div class="lg-opt">
+          <div class="lg-opt-t">方式二：去你电脑文件夹里双击打开（真离线）</div>
+          <div class="lg-opt-d">你的台式机已把离线文件归档在下面这个路径。点「复制路径」，按 <b>Win+E</b> 打开文件资源管理器，粘贴进地址栏回车即可打开。</div>
+          <div class="lg-path" id="lgWinPathText">${LG.winPath}</div>
+          <div class="lg-btn-row"><button type="button" class="lg-btn lg-btn-sec" id="lgCopyPathBtn">复制本机完整路径</button></div>
+        </div>
+        <div class="lg-opt" style="margin-bottom:0">
+          <div class="lg-opt-t">方式三：下载离线单文件 HTML 到其他电脑</div>
+          <div class="lg-opt-d">从对应版本的 Git 仓库页下载 HTML：进入页面后点右上角 Raw，再右键「网页另存为」保存为 .html 文件即可。</div>
+          <div class="lg-btn-row"><a class="lg-btn lg-btn-sec" id="lgGitBtn" href="${LG.gitUrl}" target="_blank" rel="noopener">打开版本仓库页 ↗</a></div>
+        </div>
+      </div>`;
+    document.body.appendChild(lgModal);
+    lgModal.addEventListener('click',function(e){if(e.target===lgModal)closeModal()});
+    document.getElementById('lgCloseBtn').addEventListener('click',closeModal);
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
+    document.getElementById('lgCopyPathBtn').addEventListener('click',function(){
+      var btn=this;
+      function done(){btn.textContent='已复制 ✓ 去资源管理器地址栏粘贴';clearTimeout(lgCopyTimer);lgCopyTimer=setTimeout(function(){btn.textContent='复制本机完整路径'},2400)}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(LG.winPath).then(done,done)}
+      else{var ta=document.createElement('textarea');ta.value=LG.winPath;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(ta);done()}
+    });
+  }
+  function closeModal(){if(lgModal)lgModal.classList.remove('show')}
+  function openModal(reason,isOnline){
+    inject();
+    var el=document.getElementById('lgWhyText');
+    if(isOnline){
+      el.innerHTML='<b>为什么这次不再显示「应用不存在」了？</b><br>你现在浏览的是<b>在线网页版</b>。出于浏览器安全规则，在线网页不能直接启动你电脑磁盘里的本地 HTML 文件；旧版本把本地相对路径直接挂在网上，浏览器就去线上找这个文件名，才报了「应用不存在」。<br>本次已拦截这种无效跳转。请从下面三种正规方式里任选一种：';
+    }else{
+      el.innerHTML='<b>本机暂未在默认目录找到目标文件</b><br>'+reason+'<br>你可能只单独复制了这一个 HTML 文件。可以改用下面的在线入口，或按方式二到已归档的文件夹中打开：';
+    }
+    lgModal.classList.add('show');
+  }
+  function probeLink(rel){
+    return new Promise(function(done){
+      var l=document.createElement('link');l.rel='stylesheet';l.href=rel;
+      var settled=false;
+      function fin(ok){if(settled)return;settled=true;try{if(l.parentNode)l.parentNode.removeChild(l)}catch(e){}done(ok?rel:null)}
+      l.onload=function(){fin(true)};
+      l.onerror=function(){fin(false)};
+      document.head.appendChild(l);
+      setTimeout(function(){fin(false)},1400);
+    });
+  }
+  function handleLocalOpen(){
+    if(location.protocol!=='file:'){
+      openModal('',true);return Promise.resolve(null);
+    }
+    var pre=window.open('','_blank');
+    if(pre){
+      try{pre.document.write('<meta charset="utf-8"><body style="background:#091421;color:#9ec;font:15px sans-serif;padding:40px">正在检测本机离线文件位置…</body>');pre.document.close()}catch(e){}
+    }
+    return Promise.all(LG.candidates.map(probeLink)).then(function(foundList){
+      var found=foundList.filter(Boolean)[0];
+      if(found){
+        var targetUrl=new URL(found,location.href).href;
+        if(pre)pre.location.href=targetUrl;else window.open(targetUrl,'_blank');
+        return targetUrl;
+      }else{
+        if(pre){try{pre.close()}catch(e){}}
+        var tried=LG.candidates.map(function(c){return new URL(c,location.href).href}).join('、');
+        openModal('已尝试在以下位置查找：'+tried,false);
+        return null;
+      }
+    });
+  }
+  var a=document.getElementById('backSandboxLocal');
+  if(a){
+    a.setAttribute('href','#');
+    a.setAttribute('data-lg-guard','1');
+    a.addEventListener('click',function(e){e.preventDefault();handleLocalOpen()});
+  }
+  window.__linkGuard={config:LG,isOnline:function(){return location.protocol!=='file:'},open:handleLocalOpen,close:closeModal};
 })();
 
 </script>
