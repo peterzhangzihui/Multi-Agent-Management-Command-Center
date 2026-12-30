@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>月度经营诊断指挥中心 · v0.2.0</title>
+<title>月度经营诊断指挥中心 · v0.3.0</title>
 <style>#loader{position:absolute;inset:0;background:#07111e;display:grid;place-items:center;z-index:30;font-size:15px;color:#8fb5c9;transition:opacity .35s;pointer-events:none}#loader.done{opacity:0}</style>
 <style>
 :root{--cyan:#45e6df;--gold:#ffbf5e;--blue:#2bb5f5;--bg:#060d17;--panel:#0c1827;--line:rgba(144,183,217,.16);--muted:#8ba5b8}
@@ -75,6 +75,10 @@ body.panel-collapsed #panelExpandBtn{display:block}
 body[data-mode="traditional"] .data-label{border-color:rgba(255,191,94,.55)}body[data-mode="traditional"] .dv-conclusion{border-left-color:#ffbf5e;background:rgba(255,191,94,.06)}
 .mode-strip{margin:0 0 14px;padding:9px 11px;border:1px solid rgba(255,191,94,.24);border-radius:8px;background:rgba(255,191,94,.055);font-size:11.5px;line-height:1.55;color:#e8d4ad}body[data-mode="ai"] .mode-strip{border-color:rgba(69,230,223,.25);background:rgba(69,230,223,.055);color:#b8e7e2}
 .agent-label.hidden-lbl,.data-label.hidden-lbl{display:none}
+body[data-mode="traditional"] .agent-label{cursor:grab}
+body[data-mode="traditional"] .ai-detail{display:none!important}
+.trad-panel{display:block}body[data-mode="ai"] .trad-panel{display:none}
+.trad-title{font-size:16px;font-weight:700;color:#ffe0a6;margin:4px 0 10px}.trad-role{display:flex;gap:9px;padding:9px 10px;margin-bottom:7px;border:1px solid rgba(255,191,94,.16);border-radius:8px;background:rgba(255,191,94,.035);font-size:12px;line-height:1.5;color:#c9d8e2}.trad-role b{color:#f5d69f;white-space:nowrap}.trad-current{padding:11px 12px;border-left:3px solid #ffbf5e;background:rgba(255,191,94,.055);font-size:12.5px;line-height:1.65;color:#e8d8ba}
 
 /* Right panel agent card */
 .agent-head{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);margin-bottom:14px;border-left:4px solid var(--c,#45e6df)}
@@ -158,26 +162,36 @@ body[data-mode="traditional"] .data-label{border-color:rgba(255,191,94,.55)}body
     <div class="flow-legend">
       <div class="lt">图例 · 视觉层级</div>
       <div class="lg-item"><svg width="28" height="10"><line x1="1" y1="5" x2="27" y2="5" stroke="#8faec4" stroke-width="1.4" stroke-dasharray="3 3"/><circle cx="3" cy="5" r="2.5" fill="none" stroke="#8faec4"/></svg><span>专员席位铭牌（虚线空心点）</span></div>
-      <div class="lg-item"><svg width="28" height="10"><line x1="1" y1="5" x2="27" y2="5" stroke="#ffbf5e" stroke-width="2.2"/><circle cx="3" cy="5" r="3" fill="#ffbf5e"/></svg><span>主管 Agent 与核心决策</span></div>
-      <div class="lg-item"><svg width="28" height="10"><line x1="1" y1="5" x2="27" y2="5" stroke="#2bb5f5" stroke-width="2"/><circle cx="14" cy="5" r="2.5" fill="#2bb5f5"/></svg><span>数据汇聚流向统一经营视图</span></div>
+      <div class="lg-item"><svg width="28" height="10"><line x1="1" y1="5" x2="27" y2="5" stroke="#ffbf5e" stroke-width="2.2"/><circle cx="3" cy="5" r="3" fill="#ffbf5e"/></svg><span id="legendBoss">经营主管与人工决策</span></div>
+      <div class="lg-item"><svg width="28" height="10"><line x1="1" y1="5" x2="27" y2="5" stroke="#2bb5f5" stroke-width="2"/><circle cx="14" cy="5" r="2.5" fill="#2bb5f5"/></svg><span id="legendFlow">人工报表与会上核对（无自动数据流）</span></div>
     </div>
     <div class="stage-bar" id="stageBar">传统月会：五个部门分头做表，统一经营视图尚未形成</div>
     <div id="loader">正在构建多 Agent 指挥大厅…</div>
   </section>
   <div id="panelSplitter" title="左右拖动调节右栏宽度，双击恢复默认宽度"></div>
   <aside class="panel">
-    <div class="panel-toolbar"><span>Agent 角色与诊断详情</span><button class="mini-btn" id="panelCollapseBtn" title="收起右侧面板，让 3D 指挥中心更大">收起面板 ▸</button></div>
+    <div class="panel-toolbar"><span id="panelTitle">人工角色与月会流程</span><button class="mini-btn" id="panelCollapseBtn" title="收起右侧面板，让 3D 指挥中心更大">收起面板 ▸</button></div>
     <div class="mode-strip" id="modeStrip"></div>
-    <div class="agent-head" id="agentHead">
+    <div class="agent-head ai-detail" id="agentHead">
       <div class="agent-avatar" id="agentAvatar">主</div>
       <div><div class="agent-name" id="agentName">主管 Agent</div><div class="agent-role" id="agentRole">经营诊断总指挥 · 汇总各专员结论</div></div>
     </div>
-    <div class="sec-t">关注的核心指标（月度）</div>
-    <div class="kpi-grid" id="kpiGrid"></div>
-    <div class="sec-t">本席位的诊断发现</div>
-    <div class="find-box" id="findBox"></div>
-    <div class="sec-t">给主管的建议动作</div>
-    <ul class="act-list" id="actList"></ul>
+    <div class="sec-t ai-detail">关注的核心指标（月度）</div>
+    <div class="kpi-grid ai-detail" id="kpiGrid"></div>
+    <div class="sec-t ai-detail">本席位的诊断发现</div>
+    <div class="find-box ai-detail" id="findBox"></div>
+    <div class="sec-t ai-detail">给主管的建议动作</div>
+    <ul class="act-list ai-detail" id="actList"></ul>
+    <div class="trad-panel" id="tradPanel">
+      <div class="trad-title">传统月会 · 人工角色分工</div>
+      <div class="trad-role"><b>销售专员</b><span>整理营收、订单与回款报表</span></div>
+      <div class="trad-role"><b>市场专员</b><span>整理线索、渠道与竞品信息</span></div>
+      <div class="trad-role"><b>供应链专员</b><span>核对库存、周转与交付数据</span></div>
+      <div class="trad-role"><b>财务专员</b><span>核对毛利、费用与现金流</span></div>
+      <div class="trad-role"><b>生产专员</b><span>整理产能、质量与工时数据</span></div>
+      <div class="sec-t">当前步骤的人工产出</div>
+      <div class="trad-current" id="tradCurrent"></div>
+    </div>
     <div class="panel-note" id="panelNote">数据关系：五个专员 Agent 提供指标与证据，主管 Agent 汇总归因；AI 模式汇入统一经营数据视图，传统模式靠人工会上汇总。最终经营决策由管理者确认。</div>
   </aside>
   <button id="panelExpandBtn" title="展开右侧详情面板">◀ 展开面板</button>
@@ -285,17 +299,17 @@ function makePod(key,px,pz,isBoss){
   // Platform
   const rad=isBoss?2.9:2.05;
   const base=new T.Mesh(new T.CylinderGeometry(rad,rad+.18,isBoss?.45:.24,32),mat(isBoss?0x263247:0x1a2d42,{roughness:.6,metalness:.4}));
-  base.position.y=isBoss?.22:.12;g.add(base);
+  base.position.y=isBoss?.22:.12;base.visible=false;g.add(base);
   const rim=new T.Mesh(new T.TorusGeometry(rad-.04,.03,8,64),glowMat(cHex,.85));rim.rotation.x=Math.PI/2;rim.position.y=isBoss?.45:.25;rim.visible=false;g.add(rim);
   // Desk console (front local +Z toward center)
   const deskW=isBoss?2.7:2.2;
   const desk=new T.Mesh(new T.BoxGeometry(deskW,.82,1.0),mat(d.hex,{roughness:.55,metalness:.35}));desk.position.set(0,isBoss?1.05:.78,.55);g.add(desk);
   const deskTop=new T.Mesh(new T.BoxGeometry(deskW+.16,.07,1.12),mat(0x22384e,{roughness:.35,metalness:.55}));deskTop.position.set(0,isBoss?1.48:.98+.15,.55);g.add(deskTop);
   // Holographic screens + 3D mini bars
-  for(const sx of [-0.55,0.55]){
+  for(const sx of [0]){
     const board=new T.Group();board.position.set(sx,isBoss?1.92:1.48,.62);board.rotation.x=-1.08;g.add(board);
-    const frame=new T.Mesh(new T.BoxGeometry(1.04,.64,.03),glowMat(cHex,.55));board.add(frame);
-    const scr=new T.Mesh(new T.BoxGeometry(.96,.56,.04),new T.MeshBasicMaterial({color:cHex,transparent:true,opacity:.28,depthWrite:false}));scr.position.z=.015;board.add(scr);
+    const frame=new T.Mesh(new T.BoxGeometry(1.36,.64,.03),glowMat(cHex,.55));board.add(frame);
+    const scr=new T.Mesh(new T.BoxGeometry(1.28,.56,.04),new T.MeshBasicMaterial({color:cHex,transparent:true,opacity:.28,depthWrite:false}));scr.position.z=.015;board.add(scr);
     for(let bi=0;bi<3;bi++){const h=.12+((bi*7+key.length*3)%5)*.06;const bar=new T.Mesh(new T.BoxGeometry(.14,h,.06),glowMat(0xe6ffff,.9));bar.position.set(-.26+bi*.26,-.2+h/2,.04);board.add(bar)}
   }
   // Digital agent avatar orb + halo
@@ -316,7 +330,7 @@ const angles=[-78,-39,0,39,78];
 agentOrder.forEach((k,i)=>{const a=angles[i]*Math.PI/180;makePod(k,Math.sin(a)*R,Math.cos(a)*R,false)});
 const bossPod=makePod('boss',0,-9.6,true);
 // boss dais riser
-const riser=new T.Mesh(new T.CylinderGeometry(3.6,3.9,.35,40),mat(0x1e2d40,{roughness:.7}));riser.position.set(0,.15,-9.6);scene.add(riser);
+const riser=new T.Mesh(new T.CylinderGeometry(3.6,3.9,.35,40),mat(0x1e2d40,{roughness:.7}));riser.position.set(0,.15,-9.6);riser.visible=false;scene.add(riser);
 bossPod.position.y=.35;
 
 // Central holographic round table
@@ -326,11 +340,9 @@ const top=new T.Mesh(new T.CylinderGeometry(3.05,2.85,.2,64),mat(0x1d3b54,{metal
 const topRim=new T.Mesh(new T.TorusGeometry(3.02,.045,10,80),glowMat(0x45e6df,.95));topRim.rotation.x=Math.PI/2;topRim.position.y=1.06;tableG.add(topRim);
 
 const holoG=new T.Group();holoG.position.y=1.08;tableG.add(holoG);
-const holoBars=[{h:1.5,c:0x45e6df},{h:1.05,c:0x2bb5f5},{h:2.05,c:0xffb454},{h:.85,c:0x8f9bff}];
-holoBars.forEach((b,i)=>{const a=i*Math.PI/2+Math.PI/4;const m=new T.Mesh(new T.BoxGeometry(.58,b.h,.58),new T.MeshBasicMaterial({color:b.c,transparent:true,opacity:.62}));m.position.set(Math.cos(a)*1.15,b.h/2,Math.sin(a)*1.15);holoG.add(m);const wire=new T.Mesh(new T.BoxGeometry(.6,b.h+.02,.6),new T.MeshBasicMaterial({color:b.c,wireframe:true,transparent:true,opacity:.7}));wire.position.copy(m.position);holoG.add(wire)});
-const holoIco=new T.Mesh(new T.IcosahedronGeometry(.85,1),new T.MeshBasicMaterial({color:0x45e6df,wireframe:true,transparent:true,opacity:.55}));holoIco.position.y=3.3;holoG.add(holoIco);
-const halo2=new T.Mesh(new T.TorusGeometry(1.9,.02,8,80),glowMat(0x45e6df,.45));halo2.rotation.x=Math.PI/2.2;halo2.position.y=3.3;holoG.add(halo2);
-const dataAnchor=new T.Object3D();dataAnchor.position.set(0,4.5,0);tableG.add(dataAnchor);
+const dome=new T.Mesh(new T.SphereGeometry(1.6,40,18,0,Math.PI*2,0,Math.PI/2),new T.MeshBasicMaterial({color:0x45e6df,transparent:true,opacity:.2,side:T.DoubleSide,depthWrite:false}));
+dome.userData.labelId='unified-data-dome';holoG.add(dome);
+const dataAnchor=new T.Object3D();dataAnchor.position.set(0,2.75,0);tableG.add(dataAnchor);
 
 // Data convergence curves from each agent to central view + moving particles
 const flowDots=[];
@@ -370,11 +382,11 @@ function makeLabel(key,text,cls,colorVar,prefX,prefY){
   return it;
 }
 makeLabel('boss','主管 Agent · 经营总指挥','agent-label boss','#ffbf5e',0,-90);
-makeLabel('sales',agentData.sales.name,'agent-label',agentData.sales.color,-170,-45);
-makeLabel('market',agentData.market.name,'agent-label',agentData.market.color,-110,-100);
-makeLabel('supply',agentData.supply.name,'agent-label',agentData.supply.color,0,54);
-makeLabel('finance',agentData.finance.name,'agent-label',agentData.finance.color,110,-100);
-makeLabel('prod',agentData.prod.name,'agent-label',agentData.prod.color,170,-45);
+makeLabel('sales',agentData.sales.name,'agent-label',agentData.sales.color,-105,95);
+makeLabel('market',agentData.market.name,'agent-label',agentData.market.color,-55,100);
+makeLabel('supply',agentData.supply.name,'agent-label',agentData.supply.color,0,58);
+makeLabel('finance',agentData.finance.name,'agent-label',agentData.finance.color,55,100);
+makeLabel('prod',agentData.prod.name,'agent-label',agentData.prod.color,115,85);
 const dataViewItem=makeLabel('dataView','统一经营数据视图','data-label','#45e6df',-148,-140);
 
 let showAgentLabels=true,showDataLabel=true;
@@ -446,6 +458,7 @@ function placeLabels(){
 // Right panel detail rendering
 let selectedKey='boss';
 function selectAgent(key){
+  if(document.body.dataset.mode==='traditional')return;
   const d=agentData[key];if(!d)return;selectedKey=key;
   $('agentHead').style.setProperty('--c',d.color);$('agentHead').style.borderLeftColor=d.color;
   $('agentAvatar').style.color=d.color;$('agentAvatar').style.background=d.color+'22';$('agentAvatar').textContent=d.short;
@@ -525,6 +538,7 @@ function renderDataView(){
   dataViewItem.el.innerHTML='<div class="dv-head"><span>统一经营数据视图</span><span class="dv-mode">'+(ai?'AI 已汇聚':'传统人工汇总')+'</span></div><div class="dv-status">'+vc.st+'</div><div class="dv-metrics">'+metrics.map(m=>'<div class="dv-metric"><span>'+m[0]+'</span><b>'+m[1]+'</b></div>').join('')+'</div><div class="dv-conclusion">'+vc.c+'</div>';
 }
 let curStage=0,playing=false,speedRate=1,stageClock=0,mode='traditional';
+const humanRoleNames={boss:'经营主管 · 月会召集人',sales:'销售专员',market:'市场专员',supply:'供应链专员',finance:'财务专员',prod:'生产专员'};
 function renderStageUI(){
   document.querySelectorAll('.stage-step').forEach((b,bi)=>{
     b.className='stage-step '+(bi===curStage?'current':(bi<curStage?'done':''));
@@ -532,6 +546,11 @@ function renderStageUI(){
   });
   const info=stageInfo[curStage],copy=info[mode==='ai'?'ai':'trad'];
   document.body.dataset.mode=mode;
+  $('panelTitle').textContent=mode==='ai'?'Agent 角色与诊断详情':'人工角色与月会流程';
+  $('legendBoss').textContent=mode==='ai'?'主管 Agent 与核心决策':'经营主管与人工决策';
+  $('legendFlow').textContent=mode==='ai'?'数据汇聚流向统一经营视图':'人工报表与会上核对（无自动数据流）';
+  $('tradCurrent').textContent=copy.t+'。'+copy.s;
+  $('panelNote').textContent=mode==='ai'?'数据关系：五个专员 Agent 提供指标与证据，主管 Agent 汇总归因；最终经营决策由管理者确认。':'当前为人工月会：五个业务专员整理报表，经营主管主持核对与决策；席位仅展示人工分工，不开放智能体诊断卡。';
   $('sceneTitle').textContent=copy.t;$('sceneSub').textContent=copy.s;
   $('modeStrip').innerHTML='<b>'+(mode==='ai'?'AI 指挥中心':'传统月会')+'</b>　'+(mode==='ai'?'并行体检 → 交叉核实 → 证据归因 → 决策卡':'分头做表 → 会上对数 → 经验归因 → 会议纪要');
   $('stageBar').textContent=(mode==='ai'?'AI 指挥中心｜':'传统月会｜')+copy.t;
@@ -546,7 +565,8 @@ function renderStageUI(){
     orbMats[k].emissiveIntensity=on?1.25:.45;
     podGroups[k].scale.setScalar(on?1.03:1);
   }
-  labelItems.forEach(it=>{if(agentData[it.key])it.el.style.opacity=info.active.includes(it.key)?'1':'.72'});
+  labelItems.forEach(it=>{if(agentData[it.key]){const nm=mode==='ai'?(it.key==='boss'?'主管 Agent · 经营总指挥':agentData[it.key].name):humanRoleNames[it.key];it.el.querySelector('span:last-child').textContent=nm;it.el.style.opacity=info.active.includes(it.key)?'1':'.72';it.el.classList.toggle('selected',mode==='ai'&&it.key===selectedKey)}});
+  if(mode==='ai')selectAgent(selectedKey);
 }
 function setStage(i){curStage=Math.max(0,Math.min(3,i));stageClock=0;if(curStage===3)playing=false;renderStageUI();onStoryStageSound(curStage)}
 document.querySelectorAll('.stage-step').forEach(b=>b.addEventListener('click',()=>{playing=false;setStage(Number(b.dataset.stage))}));
@@ -587,7 +607,7 @@ function animate(){
   requestAnimationFrame(animate);
   const dt=Math.min(.1,clock.getDelta());tAcc+=dt;
   if(playing){stageClock+=dt*speedRate;if(stageClock>=4.2){stageClock=0;if(curStage>=3){playing=false;soundPausedByUser=true;applyPauseState();renderStageUI()}else setStage(curStage+1)}}
-  holoG.rotation.y+=dt*.35;holoIco.rotation.x+=dt*.3;holoIco.rotation.y-=dt*.25;halo2.rotation.z+=dt*.4;
+  dome.material.opacity=.19+.025*Math.sin(tAcc*1.4);
   for(const k of Object.keys(podGroups)){const pd=podGroups[k];pd.userData.halo.rotation.z=tAcc*.8;pd.userData.orb.position.y=(k==='boss'?2.85:2.18)+Math.sin(tAcc*2+(k.length))*.06}
   const flowSpeed=.22;
   for(const f of flowDots){const u=(tAcc*flowSpeed+f.offset)%1;f.curve.getPoint(u,f.mesh.position);f.mesh.material.opacity=.95}
@@ -601,7 +621,7 @@ animate();
 
 window.__o2={
   get stage(){return curStage},get playing(){return playing},get mode(){return mode},get selected(){return selectedKey},
-  setStage,selectAgent,podGroups,camera,scene,renderer,labelCount:()=>labelItems.length,get dataStatus(){return viewCopy[mode][curStage].st},get dataText(){return dataViewItem.el.textContent}
+  setStage,selectAgent,podGroups,camera,scene,renderer,labelCount:()=>labelItems.length,get dataStatus(){return viewCopy[mode][curStage].st},get dataText(){return dataViewItem.el.textContent},get labelTexts(){return labelItems.filter(it=>it.key!=='dataView').map(it=>it.el.innerText)},get panelText(){return document.querySelector('.panel').innerText},get centralParts(){return holoG.children.length}
 };
 })();
 
