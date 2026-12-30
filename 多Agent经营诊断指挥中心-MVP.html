@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>月度经营诊断指挥中心 · v1.0.1</title>
+<title>月度经营诊断指挥中心 · v1.1.0</title>
 <style>#loader{position:absolute;inset:0;background:#07111e;display:grid;place-items:center;z-index:30;font-size:15px;color:#8fb5c9;transition:opacity .35s;pointer-events:none}#loader.done{opacity:0}</style>
 <style>
 :root{--cyan:#45e6df;--gold:#ffbf5e;--blue:#2bb5f5;--bg:#060d17;--panel:#0c1827;--line:rgba(144,183,217,.16);--muted:#8ba5b8}
@@ -20,6 +20,61 @@ button{font-family:inherit}
 .sim-tag{font-size:11px;color:#9cb6c8;border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap}
 .icon-btn{border:1px solid var(--line);color:#c8d9e5;background:rgba(255,255,255,.03);border-radius:9px;padding:9px 12px;font-size:12px;cursor:pointer;white-space:nowrap}
 .icon-btn:hover{border-color:rgba(69,230,223,.5);color:white}
+/* DeepSeek 接口审阅工作台（仅 body[data-drive="deepseek"] 时显示） */
+.drive-switch{position:absolute;left:calc(50% + 134px);display:flex;align-items:center;padding:3px;border:1px solid rgba(69,230,223,.3);border-radius:10px;background:rgba(7,18,32,.92);z-index:11}
+@media(min-width:1700px){.drive-switch{left:calc(50% + 152px)}}
+.ds-mode-btn{border:0;background:transparent;color:#9fb9cc;font-size:11.5px;font-weight:600;padding:5px 7px;border-radius:7px;cursor:pointer;white-space:nowrap;line-height:1.2}
+.ds-mode-btn:hover{color:#e6f6ff}
+.ds-mode-btn.active{background:rgba(69,230,223,.2);color:#7df3ea;box-shadow:inset 0 0 0 1px rgba(69,230,223,.4)}
+.ds-mode-btn.active.offline{background:rgba(148,163,184,.16);color:#e2e8f0;box-shadow:inset 0 0 0 1px rgba(148,163,184,.3)}
+#dsBanner,#dsWorkspace{display:none}
+body[data-drive="deepseek"] .panel > :not(.panel-toolbar):not(#dsBanner):not(#dsWorkspace){display:none!important}
+body[data-drive="deepseek"] #dsBanner{display:block}
+body[data-drive="deepseek"] #dsWorkspace{display:flex;flex-direction:column}
+.ds-banner-card{border:1px solid rgba(69,230,223,.4);background:linear-gradient(135deg,rgba(69,230,223,.12),rgba(15,23,42,.6));border-radius:11px;padding:10px 11px;margin-bottom:10px}
+.ds-banner-card .bt{font-size:12.5px;font-weight:700;color:#7df3ea;margin-bottom:4px}
+.ds-banner-card .bs{font-size:11px;color:#b8cddc;line-height:1.6}
+.ds-tabs{display:flex;gap:6px;margin-bottom:9px}
+.ds-subtab{flex:1;border:1px solid rgba(144,183,217,.24);background:rgba(255,255,255,.03);color:#a9bfd0;border-radius:8px;padding:7px 5px;font-size:11.5px;font-weight:600;cursor:pointer}
+.ds-subtab.active{background:rgba(69,230,223,.15);border-color:rgba(69,230,223,.55);color:#7df3ea}
+.ds-run-row{display:grid;grid-template-columns:1.25fr 1fr;gap:7px;margin-bottom:8px}
+.ds-btn{border:1px solid rgba(69,230,223,.45);border-radius:9px;padding:9px 7px;font-size:11.5px;font-weight:700;cursor:pointer;line-height:1.3}
+.ds-btn.primary{background:linear-gradient(135deg,#0e7490,#155e75);color:#ecfeff;border-color:#22d3ee}
+.ds-btn.primary:hover{filter:brightness(1.12)}
+.ds-btn.ghost{background:rgba(255,255,255,.04);color:#cde4f5;border-color:rgba(160,190,215,.28)}
+.ds-btn.ghost:hover{border-color:rgba(69,230,223,.5)}
+.ds-btn:disabled{opacity:.55;cursor:wait}
+#dsStatusStrip{border:1px solid rgba(144,183,217,.22);background:rgba(8,19,33,.85);border-radius:9px;padding:7px 10px;font-size:11px;color:#b6cbdc;margin-bottom:9px;line-height:1.55}
+#dsStatusStrip.ok{border-color:rgba(74,222,128,.4);color:#bbf7d0}
+#dsStatusStrip.err{border-color:rgba(248,113,113,.45);color:#fecaca}
+#dsStatusStrip.busy{border-color:rgba(251,191,36,.45);color:#fde68a}
+.ds-sec-t{font-size:12px;font-weight:700;color:#8ee8e2;margin:9px 0 6px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ds-field{margin-bottom:7px}
+.ds-field label{display:block;font-size:11px;color:#9cb6c8;margin-bottom:3px}
+.ds-input,.ds-textarea,.ds-select{width:100%;background:#071321;border:1px solid rgba(144,183,217,.26);border-radius:8px;color:#e2edf5;font-family:inherit;font-size:12px;padding:6px 8px;outline:none;box-sizing:border-box}
+.ds-input:focus,.ds-textarea:focus,.ds-select:focus{border-color:rgba(69,230,223,.65)}
+.ds-textarea{font-family:Consolas,"Courier New",monospace;font-size:11px;line-height:1.5;resize:vertical}
+.ds-grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ds-sub-row{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.5px;color:#8ea8ba;margin:4px 0 5px;flex-wrap:wrap}
+.ds-link{background:none;border:none;color:#67e8f9;font-size:11px;cursor:pointer;padding:2px 3px;text-decoration:underline}
+.ds-link:hover{color:#fff}
+.ds-kbd-btn{border:1px solid rgba(144,183,217,.25);background:rgba(255,255,255,.04);color:#c8d9e5;border-radius:6px;padding:5px 8px;font-size:11px;cursor:pointer}
+#dsErrorBox{display:none;border:1px solid rgba(248,113,113,.5);background:rgba(127,29,29,.2);color:#fecaca;border-radius:9px;padding:9px;font-size:11.5px;margin-bottom:9px;line-height:1.55}
+.ds-cause-card{border:1px solid rgba(69,230,223,.26);border-left:3px solid #45e6df;background:rgba(14,34,52,.65);border-radius:9px;padding:9px 10px;margin-bottom:8px}
+.ds-cause-card .ct{font-size:12px;font-weight:700;color:#f0f9ff;margin-bottom:4px;display:flex;justify-content:space-between;gap:6px}
+.ds-cause-card .ct .w{font-size:10px;color:#7df3ea;font-weight:600;white-space:nowrap}
+.ds-cause-card .ca{font-size:11.5px;color:#c4d8e6;line-height:1.6;margin-bottom:5px}
+.ds-ev{display:inline-block;font-size:10px;background:rgba(69,230,223,.1);color:#93f5ec;border-radius:4px;padding:1px 5px;margin:2px 3px 0 0}
+.ds-act-item{border-bottom:1px dashed rgba(144,183,217,.18);padding:7px 0;font-size:11.5px;color:#d8e8f3}
+.ds-act-item .at{font-weight:700;color:#f1f5f9;margin-bottom:2px}
+.ds-act-item .am{color:#94b3c7;font-size:10.5px;line-height:1.5}
+.ds-risk-box{margin-top:9px;border:1px solid rgba(251,191,36,.35);background:rgba(120,53,15,.16);color:#fde68a;border-radius:9px;padding:8px 10px;font-size:11.5px;line-height:1.6}
+.ds-pre{max-height:180px;overflow:auto;background:#050d18;border:1px solid rgba(144,183,217,.18);border-radius:8px;padding:8px;font-size:10.5px;color:#b7d4e6;white-space:pre-wrap;overflow-wrap:anywhere}
+details.ds-details{margin-top:8px}
+details.ds-details summary{cursor:pointer;font-size:11.5px;color:#8fb3c7;padding:4px 0}
+#dsLiveBadge{display:none;margin-top:7px;font-size:11px;font-weight:700;color:#7df3ea;background:rgba(69,230,223,.12);border:1px solid rgba(69,230,223,.35);border-radius:6px;padding:3px 8px;width:fit-content;max-width:100%}
+body[data-drive="deepseek"] #dsLiveBadge.on{display:inline-block}
+
 
 .workspace{min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 8px var(--panel-w,360px)}
 .stage{grid-column:1;position:relative;min-width:0;min-height:0;overflow:hidden;border-right:0;background:#07111e}
@@ -131,9 +186,13 @@ body[data-mode="traditional"] .ai-detail{display:none!important}
         <circle cx="16" cy="16" r="2" fill="#45e6df"/>
       </svg>
     </div>
-    <span class="brand-sub">多 Agent 指挥中心（经营诊断版） · v1.0.1</span>
+    <span class="brand-sub">多 Agent 指挥中心（经营诊断版） · v1.1.0</span>
   </div>
   <div class="title main-center-title">月度经营诊断指挥中心</div>
+  <div class="drive-switch" role="group" aria-label="运行驱动方式切换">
+    <button type="button" class="ds-mode-btn active offline" id="driveOfflineBtn" title="纯离线预设剧本，不联网不调用模型（与定稿 v1.0.1 行为一致）">无模型离线</button>
+    <button type="button" class="ds-mode-btn" id="driveDsBtn" title="打开 DeepSeek 模型输入入口与模型输出面板（审阅版）">DeepSeek</button>
+  </div>
   <div class="top-actions">
     <span class="sim-tag">教学模拟 · 非真实经营数据</span>
     <button class="icon-btn on" id="sfxBtn" title="步骤提示音，独立于背景音乐；暂停时同步静音">提示音：开</button><button class="icon-btn" id="bgmBtn" title="柔和合成背景乐，默认关闭；暂停时同步暂停">♪ 背景音乐：关</button><button class="icon-btn" id="resetLabels" title="清除所有手动拖动的铭牌与数据卡位置">复位标签</button><button class="icon-btn" id="resetView">复位视角</button>
@@ -151,6 +210,7 @@ body[data-mode="traditional"] .ai-detail{display:none!important}
     <div class="scene-top">
       <div class="scene-title" id="sceneTitle">月度经营异常，五个专业 Agent 同步开工</div>
       <div class="scene-sub" id="sceneSub">不用层层等报表：销售、市场、供应链、财务、生产 Agent 各自读取本部门指标找异常。</div>
+      <div id="dsLiveBadge"></div>
     </div>
     <div class="view-toggles">
       <div class="vt-row">
@@ -171,6 +231,70 @@ body[data-mode="traditional"] .ai-detail{display:none!important}
   <div id="panelSplitter" title="左右拖动调节右栏宽度，双击恢复默认宽度"></div>
   <aside class="panel">
     <div class="panel-toolbar"><span id="panelTitle">人工角色与月会流程</span><button class="mini-btn" id="panelCollapseBtn" title="收起右侧面板，让 3D 指挥中心更大">收起面板 ▸</button></div>
+    <div id="dsBanner">
+      <div class="ds-banner-card">
+        <div class="bt">DeepSeek 接口审阅工作台 · v1.1.0 小样</div>
+        <div class="bs">这里先把「喂给模型的输入」和「模型结果输出」完整做出来供你审阅，<b>尚未正式接入定稿</b>。<br>• 点「模拟返回」不联网、不耗 Token，看排版与联动效果。<br>• 只有填入 Key 并点「真实调用 DeepSeek」才发请求。</div>
+        <div style="margin-top:6px"><a href="https://4kgfdfw38t2jc.doubao.link/app/app_17mybhwejzf" target="_blank" rel="noopener" style="font-size:11px;color:#67e8f9;text-decoration:underline">↗ 另开不带模型的纯离线定稿版（v1.0.1）</a></div>
+      </div>
+    </div>
+    <div id="dsWorkspace">
+      <div class="ds-tabs" role="tablist">
+        <button type="button" class="ds-subtab active" id="dsTabInput">① 输入入口</button>
+        <button type="button" class="ds-subtab" id="dsTabOutput">② 输出区域</button>
+      </div>
+      <div class="ds-run-row">
+        <button type="button" class="ds-btn primary" id="dsRunRealBtn">▶ 真实调用 DeepSeek</button>
+        <button type="button" class="ds-btn ghost" id="dsRunMockBtn" title="本地生成模拟模型返回，审阅输出卡片与联动效果，不消耗 Token">⚡ 模拟返回（免Key）</button>
+      </div>
+      <div id="dsStatusStrip">状态：未运行 · 审阅模式默认不联网。</div>
+
+      <div id="dsInputPane">
+        <div class="ds-sec-t"><span>1. 接口与密钥</span><span style="font-size:10px;color:#7d97aa;font-weight:400">Key 默认仅存内存</span></div>
+        <div class="ds-field"><label>API 地址（OpenAI 兼容）</label><input class="ds-input" id="dsBaseUrl" value="https://api.deepseek.com" spellcheck="false"></div>
+        <div class="ds-grid2">
+          <div class="ds-field"><label>模型 ID</label><select class="ds-select" id="dsModel"><option value="deepseek-flash">deepseek-flash（快）</option><option value="deepseek-v4-pro">deepseek-v4-pro（深）</option></select></div>
+          <div class="ds-field"><label>思考模式</label><select class="ds-select" id="dsThinking"><option value="disabled">关闭（响应快）</option><option value="enabled">开启（带思维链）</option></select></div>
+        </div>
+        <div class="ds-field"><label>DeepSeek API Key</label>
+          <div style="display:flex;gap:6px"><input class="ds-input" id="dsApiKey" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false"><button type="button" class="ds-kbd-btn" id="dsToggleKey">显示</button></div>
+          <div class="ds-sub-row"><label style="display:flex;align-items:center;gap:4px;margin:0;font-size:10.5px"><input type="checkbox" id="dsRememberKey">记住到本浏览器（公共电脑勿勾）</label><button type="button" class="ds-link" id="dsClearKey">清除 Key</button></div>
+        </div>
+
+        <div class="ds-sec-t"><span>2. 发送给模型的业务数据</span><button type="button" class="ds-link" id="dsResetJsonBtn">重置剧本数据</button></div>
+        <div class="ds-sub-row" style="margin-top:-2px"><span>五部门 KPI + 发现 + 建议汇总包</span><span id="dsInputStats">-</span></div>
+        <textarea class="ds-textarea" id="dsInputJson" rows="10" spellcheck="false" style="height:210px"></textarea>
+        <div class="ds-sub-row"><span>可直接改数值做输入实验</span><button type="button" class="ds-link" id="dsCopyJsonBtn">复制输入 JSON</button></div>
+
+        <details class="ds-details">
+          <summary>3. 高级：System 提示词（已内置 json 格式要求，可改）</summary>
+          <textarea class="ds-textarea" id="dsPromptText" style="height:145px;margin-top:6px" spellcheck="false"></textarea>
+          <div class="ds-sub-row"><span>JSON 模式要求提示词含 json 与样例</span><button type="button" class="ds-link" id="dsResetPromptBtn">恢复默认提示词</button></div>
+        </details>
+      </div>
+
+      <div id="dsOutputPane" style="display:none">
+        <div id="dsErrorBox"></div>
+        <div class="ds-sec-t"><span>交叉归因结果</span><span id="dsOutTag" style="font-size:10px;color:#8ea8ba">暂无</span></div>
+        <div id="dsCauseList"><div class="ds-sub-row" style="line-height:1.6">尚未生成结果。可点上方「模拟返回（免Key）」先看排版，或填 Key 后点「真实调用 DeepSeek」。</div></div>
+        <div class="ds-sec-t"><span>下月行动建议与分工</span></div>
+        <div id="dsActionList"></div>
+        <div class="ds-risk-box" id="dsRiskBox" style="display:none"></div>
+        <details class="ds-details">
+          <summary>查看原始返回与思考链（调试用）</summary>
+          <div class="ds-sub-row" style="margin-top:4px"><span>content 原始 JSON</span><button type="button" class="ds-link" id="dsCopyRawBtn">复制</button></div>
+          <pre class="ds-pre" id="dsRawText">（空）</pre>
+          <div class="ds-sub-row"><span>reasoning_content 思维链（开启思考模式时）</span></div>
+          <pre class="ds-pre" id="dsReasoningText" style="max-height:100px">（未开启思考模式或无返回）</pre>
+        </details>
+      </div>
+
+      <div class="ds-sub-row" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(144,183,217,.18);justify-content:flex-start;gap:6px">
+        <button type="button" class="ds-kbd-btn" id="dsCopyOutBtn">复制结论</button>
+        <button type="button" class="ds-kbd-btn" id="dsCancelBtn" style="display:none;border-color:#f87171;color:#fca5a5">取消请求</button>
+        <button type="button" class="ds-kbd-btn" id="dsRestoreOfflineBtn" title="恢复第三步离线剧本结论，不关闭 DeepSeek 面板，方便对比">恢复离线剧本结论</button>
+      </div>
+    </div>
     <div class="mode-strip" id="modeStrip"></div>
     <div class="agent-head ai-detail" id="agentHead">
       <div class="agent-avatar" id="agentAvatar">主</div>
@@ -652,6 +776,269 @@ function animate(){
   renderer.render(scene,camera);
   placeLabels();
 }
+// ===== DeepSeek API 输入/输出界面审阅模块（v1.1.0） =====
+var driveMode='offline';
+var dsCtrl=null, dsTimerInt=null, dsStartTs=0;
+var dsState={status:'idle', applied:false, isMock:false, model:'deepseek-flash', elapsed:0, usage:null, result:null, rawText:'', reasoning:''};
+const DS_KEY_STORE='ds_api_key_remember_v1';
+const DEFAULT_DS_PROMPT=[
+  '你是企业月度经营诊断的经营主管。请基于用户提供的五个职能部门经营数据，做交叉验证与汇总归因，并严格以 JSON 对象输出（不要输出 Markdown 代码围栏，只输出 json 文本）。',
+  '归因要求：1) 区分主根因与伴随现象，指出指标之间的因果链；2) 引用具体指标数值作为证据；3) 所有结论都必须来自输入数据，不得编造不存在的数据。',
+  '输出 JSON 结构样例（必须遵守字段名）：',
+  '{"summary_short":"一句话核心归因结论","root_causes":[{"title":"根因标题","weight":"主因","analysis":"因果链分析","evidence":["指标1","指标2"]}],"actions":[{"action":"具体行动","owner":"责任角色","deadline":"时限","metric":"验证指标"}],"risk":"需要管理者警惕的主要风险"}',
+  '数量要求：root_causes 输出 2 至 3 条，actions 输出 3 条。'
+].join('\n');
+const MOCK_DS_RESULT={
+  summary_short:'AI 归因：A 系列老品积压占用现金（周转 68 天），叠加回款仅 82% 与低毛利报价分流，营收缺口被放大。',
+  root_causes:[
+    {title:'老品库存积压是现金占用主因',weight:'主因',analysis:'供应链库存环比 +21.8%、周转升至 68 天（+11 天），积压集中在上一代 A 系列；同时回款达成率仅 82%，双重占用导致经营性现金承压，迫使销售端更倾向于打折出货。',evidence:['库存周转 68天（+11天）','成品库存 +21.8%','回款达成率 82%']},
+    {title:'大客户签回延迟与竞品分流叠加压低收入',weight:'次因',analysis:'销售侧华东大客户订单延期确认（新签 -12.4%），市场侧两家竞品同价替代款分流比价客户（转化率 -1.9pct），说明收入缺口既来自交付确认节奏，也来自外部竞争。',evidence:['销售收入环比 -8.6%','线索转化率 -1.9pct']},
+    {title:'新老品备货错配放大供需矛盾',weight:'伴随因素',analysis:'老品库存高企的同时，新一代 B 系列核心零部件备货偏紧，若直接全面降价清库会进一步拉低毛利。',evidence:['订单准交率 91%','老品与 B 系列备货错配']}
+  ],
+  actions:[
+    {action:'针对 A 系列制定“分客户定向去化包”，绑定服务权益而非全线降价',owner:'销售专员 + 供应链专员',deadline:'下月第 2 周前',metric:'A 系列库存金额下降 25%，综合毛利率守住 26%'},
+    {action:'前 20 家延期确认客户逐一核签回日期，财务同步排定回款节点',owner:'销售专员 + 财务专员',deadline:'本周出清单，下月回款',metric:'回款达成率从 82% 回升至 90%+'},
+    {action:'将高转化展会与差异化话术预算占比上调，集中打 B 系列高毛利场景',owner:'市场专员 + 生产专员',deadline:'下月第 3 周复盘',metric:'高意向线索转化率回升至 13%，B 系列缺料停线 0 次'}
+  ],
+  risk:'若仅为冲营收对老品全面降价，可能进一步拉低本已承压的 26.4% 毛利率，并让 B 系列因物料偏紧出现交付延期。'
+};
+
+function dsEscapeHtml(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function dsDefaultPayloadData(){
+  const depts=['sales','market','supply','finance','prod'];
+  const arr=depts.filter(k=>agentData[k]).map(k=>{
+    const d=agentData[k];
+    return {role:d.name, scope:d.role, kpis:(d.kpi||[]).map(x=>({metric:x[0],value:x[1],change:x[2]})), finding:d.find, suggested_actions:d.acts};
+  });
+  return {scenario:'月度经营诊断 · 第三步交叉归因',data_type:'教学模拟数据（非真实企业数据）',period:'本月',departments:arr,existing_script_conclusion:viewCopy.ai[2].c};
+}
+function dsRefreshInputJson(reset){
+  const ta=document.getElementById('dsInputJson');
+  if(reset||!ta.value.trim())ta.value=JSON.stringify(dsDefaultPayloadData(),null,2);
+  const raw=ta.value||'';
+  let tag='';
+  try{const o=JSON.parse(raw);tag=(o.departments?o.departments.length:0)+' 个部门'}catch(e){tag='JSON 待修正'}
+  document.getElementById('dsInputStats').textContent=(new Blob([raw]).size/1024).toFixed(1)+' KB · '+tag;
+}
+function dsBuildPayload(){
+  const raw=document.getElementById('dsInputJson').value;
+  JSON.parse(raw);
+  const model=document.getElementById('dsModel').value;
+  const thinking=document.getElementById('dsThinking').value;
+  const prompt=document.getElementById('dsPromptText').value;
+  const body={
+    model:model,
+    messages:[
+      {role:'system',content:prompt},
+      {role:'user',content:'请分析以下业务数据并以 json 格式输出（严格符合 system 给定的 json 结构）：\n'+raw}
+    ],
+    response_format:{type:'json_object'},
+    max_tokens:3000,
+    thinking:{type:thinking},
+    stream:false
+  };
+  if(thinking==='disabled')body.temperature=0.2;
+  let url=document.getElementById('dsBaseUrl').value.trim().replace(/\/+$/,'');
+  if(!/\/chat\/completions$/.test(url))url=url+'/chat/completions';
+  return {url:url,body:body,model:model,thinking:thinking};
+}
+function dsSetTab(which){
+  document.getElementById('dsTabInput').classList.toggle('active',which==='input');
+  document.getElementById('dsTabOutput').classList.toggle('active',which==='output');
+  document.getElementById('dsInputPane').style.display=which==='input'?'block':'none';
+  document.getElementById('dsOutputPane').style.display=which==='output'?'block':'none';
+  requestAnimationFrame(()=>placeLabels());
+}
+function dsStatus(text,kind){
+  const el=document.getElementById('dsStatusStrip');
+  el.className=kind||'';
+  el.textContent=text;
+}
+function dsNormalizeResult(obj){
+  const rc=obj.root_causes||obj.rootCauses||obj.causes||[];
+  const acts=obj.actions||obj.suggested_actions||obj.action_plan||[];
+  return {
+    summary_short:obj.summary_short||obj.summary||(rc[0]&&(rc[0].title+': '+String(rc[0].analysis||'').slice(0,48)+'…'))||viewCopy.ai[2].c,
+    root_causes:(Array.isArray(rc)?rc:[]).map(c=>({title:c.title||'归因点',weight:c.weight||'',analysis:c.analysis||c.detail||String(c),evidence:Array.isArray(c.evidence)?c.evidence:[]})),
+    actions:(Array.isArray(acts)?acts:[]).map(a=>typeof a==='string'?{action:a,owner:'待定',deadline:'下月内',metric:'待设定'}:{action:a.action||'',owner:a.owner||'—',deadline:a.deadline||'—',metric:a.metric||'—'}),
+    risk:obj.risk||obj.risk_note||''
+  };
+}
+function dsRenderResult(){
+  const r=dsState.result;if(!r)return;
+  const box=document.getElementById('dsCauseList'), al=document.getElementById('dsActionList'), rb=document.getElementById('dsRiskBox');
+  document.getElementById('dsErrorBox').style.display='none';
+  document.getElementById('dsOutTag').textContent=dsState.isMock?'本地模拟数据':'真实 API 返回';
+  box.innerHTML=r.root_causes.map(c=>'<div class="ds-cause-card"><div class="ct"><span>'+dsEscapeHtml(c.title)+'</span><span class="w">'+dsEscapeHtml(c.weight)+'</span></div><div class="ca">'+dsEscapeHtml(c.analysis)+'</div><div>'+c.evidence.map(e=>'<span class="ds-ev">'+dsEscapeHtml(e)+'</span>').join('')+'</div></div>').join('')||'<div class="ds-sub-row">未返回 root_causes 列表，可查看下方原始返回。</div>';
+  al.innerHTML=r.actions.map(a=>'<div class="ds-act-item"><div class="at">'+dsEscapeHtml(a.action)+'</div><div class="am">责任：'+dsEscapeHtml(a.owner)+' ｜ 时限：'+dsEscapeHtml(a.deadline)+' ｜ 指标：'+dsEscapeHtml(a.metric)+'</div></div>').join('')||'<div class="ds-sub-row">无行动列表字段</div>';
+  rb.style.display=r.risk?'block':'none';rb.textContent=r.risk?('风险提示：'+r.risk):'';
+  document.getElementById('dsRawText').textContent=dsState.rawText||JSON.stringify(r,null,2);
+  document.getElementById('dsReasoningText').textContent=dsState.reasoning||'（未开启思考模式或无返回）';
+}
+function syncDsSceneAndBadge(){
+  const badge=document.getElementById('dsLiveBadge');
+  if(driveMode==='deepseek'&&dsState.applied&&dsState.result){
+    const con=document.querySelector('.dv-conclusion');
+    if(con&&dsState.result.summary_short)con.textContent=dsState.result.summary_short;
+    const dvModeEl=document.querySelector('.dv-mode');
+    if(dvModeEl)dvModeEl.textContent=dsState.isMock?'模拟预览':'DeepSeek 生成';
+    badge.textContent=dsState.isMock?'⚡ 本地模拟预览返回（非真实模型）':'✦ 真模型实时生成 · '+dsState.model+' · '+dsState.elapsed.toFixed(1)+'s';
+    badge.classList.add('on');
+  }else{
+    badge.textContent='';badge.classList.remove('on');
+  }
+}
+const origRenderStageUI=renderStageUI;
+renderStageUI=function(){
+  origRenderStageUI.apply(this,arguments);
+  if(driveMode==='deepseek')$('panelTitle').textContent='DeepSeek 接口 · 输入与输出审阅';
+  syncDsSceneAndBadge();
+};
+
+function setDriveMode(dm){
+  driveMode=(dm==='deepseek')?'deepseek':'offline';
+  document.body.dataset.drive=driveMode;
+  const isDs=driveMode==='deepseek';
+  document.getElementById('driveOfflineBtn').className='ds-mode-btn'+(isDs?'':' active offline');
+  document.getElementById('driveDsBtn').className='ds-mode-btn'+(isDs?' active':'');
+  const ws=document.querySelector('.workspace');
+  if(isDs){
+    if(mode!=='ai'){
+      mode='ai';
+      document.querySelectorAll('.mode-btn').forEach(x=>{x.classList.toggle('active',x.dataset.mode==='ai');x.classList.toggle('ai',x.dataset.mode==='ai')});
+    }
+    if(document.body.classList.contains('panel-collapsed'))document.getElementById('panelExpandBtn').click();
+    const curW=ws.getBoundingClientRect().width-document.querySelector('.stage').getBoundingClientRect().width-8;
+    window.__dsPrevPanelW=(curW>=280&&curW<=820)?Math.round(curW):360;
+    if(window.innerWidth>=1200)ws.style.setProperty('--panel-w','430px');
+    setStage(2);
+    dsRefreshInputJson(true);
+    dsStatus(dsState.applied&&dsState.result?('已保留上次结果：'+(dsState.isMock?'本地模拟预览':'真模型 '+dsState.model)):'状态：DeepSeek 输入/输出入口已打开 · 未发起任何网络请求。',dsState.applied?'ok':'');
+  }else{
+    ws.style.setProperty('--panel-w',(window.__dsPrevPanelW||360)+'px');
+    if(dsCtrl){try{dsCtrl.abort()}catch(e){}dsCtrl=null}
+    dsSetRunningUI(false);
+    dsState.applied=false;
+    renderStageUI();
+    renderDataView();
+    placeLabels();
+  }
+  requestAnimationFrame(()=>{resize();placeLabels();});
+}
+function dsSetRunningUI(busy){
+  document.getElementById('dsRunRealBtn').disabled=busy;
+  document.getElementById('dsRunMockBtn').disabled=busy;
+  document.getElementById('dsCancelBtn').style.display=busy?'inline-block':'none';
+  if(!busy&&dsTimerInt){clearInterval(dsTimerInt);dsTimerInt=null;}
+}
+async function dsRunMock(){
+  if(dsCtrl)return;
+  dsSetTab('output');
+  dsStatus('本地模拟生成中（不请求网络，不消耗 Token）…','busy');
+  dsSetRunningUI(true);
+  await new Promise(r=>setTimeout(r,400));
+  dsSetRunningUI(false);
+  dsState.status='success';dsState.isMock=true;dsState.applied=true;dsState.model=document.getElementById('dsModel').value;
+  dsState.elapsed=0.4;dsState.usage=null;dsState.result=dsNormalizeResult(MOCK_DS_RESULT);
+  dsState.rawText=JSON.stringify(dsState.result,null,2);dsState.reasoning='';
+  dsRenderResult();
+  renderDataView();
+  syncDsSceneAndBadge();
+  dsStatus('模拟预览已填充（未调用 DeepSeek，0 Token 消耗）· 可在中央数据视图、左下徽标与右栏查看联动效果','ok');
+}
+async function dsRunReal(){
+  if(dsCtrl)return;
+  const errBox=document.getElementById('dsErrorBox');errBox.style.display='none';
+  const key=document.getElementById('dsApiKey').value.trim();
+  if(!key){
+    dsStatus('未填写 API Key：已拦截，未发送任何网络请求。请填入 Key，或先点「模拟返回」预览。','err');
+    const inp=document.getElementById('dsApiKey');inp.style.borderColor='#f87171';
+    setTimeout(()=>{inp.style.borderColor=''},1600);
+    return false;
+  }
+  if(document.getElementById('dsRememberKey').checked){try{localStorage.setItem(DS_KEY_STORE,key)}catch(e){}}
+  let payload;
+  try{payload=dsBuildPayload()}catch(e){dsStatus('输入 JSON 格式有误，请修正「业务数据 JSON」文本框：'+e.message,'err');return false}
+  dsCtrl=new AbortController();
+  dsStartTs=performance.now();
+  dsSetRunningUI(true);dsSetTab('output');
+  dsStatus('正在请求 '+payload.model+' …','busy');
+  dsTimerInt=setInterval(()=>{dsStatus('正在请求 '+payload.model+' … 已等待 '+((performance.now()-dsStartTs)/1000).toFixed(1)+'s（45s 超时自动中断）','busy')},200);
+  try{
+    const ctrl=dsCtrl;
+    const timeoutId=setTimeout(()=>{try{ctrl.abort()}catch(e){}},45000);
+    let resp;
+    try{
+      resp=await fetch(payload.url,{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(payload.body)});
+    }finally{clearTimeout(timeoutId)}
+    if(!resp.ok){
+      const txt=await resp.text();
+      let msg=txt.slice(0,260);try{const j=JSON.parse(txt);msg=(j.error&&j.error.message)||msg}catch(e){}
+      throw new Error('HTTP '+resp.status+'：'+msg);
+    }
+    const data=await resp.json();
+    const choice=data.choices&&data.choices[0];
+    const content=(choice&&choice.message&&choice.message.content)||'';
+    const reasoning=(choice&&choice.message&&choice.message.reasoning_content)||'';
+    const elapsed=(performance.now()-dsStartTs)/1000;
+    dsState.elapsed=elapsed;dsState.usage=data.usage||null;dsState.model=payload.model;
+    dsState.rawText=content;dsState.reasoning=reasoning;
+    if(!content.trim()){
+      throw new Error('模型返回 content 为空（DeepSeek JSON 模式已知边界）或 finish_reason='+(choice&&choice.finish_reason)+'，建议点重新生成或关闭思考模式。');
+    }
+    let parsed;
+    try{parsed=JSON.parse(content)}catch(pe){throw new Error('模型返回不是合法 JSON（可能被 max_tokens 截断）：'+content.slice(0,120));}
+    dsState.result=dsNormalizeResult(parsed);
+    dsState.status='success';dsState.isMock=false;dsState.applied=true;
+    dsRenderResult();renderDataView();syncDsSceneAndBadge();
+    const u=dsState.usage;
+    dsStatus('真实调用成功 · '+payload.model+' · 耗时 '+elapsed.toFixed(1)+'s'+(u?(' · Token 输入 '+(u.prompt_tokens||0)+' / 输出 '+(u.completion_tokens||0)):''),'ok');
+    return true;
+  }catch(e){
+    const elapsed=(performance.now()-dsStartTs)/1000;
+    dsState.status='error';dsState.applied=false;
+    renderDataView();syncDsSceneAndBadge();
+    const isAbort=e&&e.name==='AbortError';
+    const msg=isAbort?('请求已取消或超过 45s 超时（耗时 '+elapsed.toFixed(1)+'s）。可点击重试或「恢复离线剧本结论」。'):('真实调用失败（耗时 '+elapsed.toFixed(1)+'s）：'+e.message+'。可检查 Key、余额或网络，不影响离线剧本。');
+    dsStatus(msg,'err');
+    errBox.style.display='block';errBox.textContent=msg;
+    return false;
+  }finally{
+    dsSetRunningUI(false);dsCtrl=null;
+  }
+}
+
+document.getElementById('driveOfflineBtn').addEventListener('click',()=>setDriveMode('offline'));
+document.getElementById('driveDsBtn').addEventListener('click',()=>setDriveMode('deepseek'));
+document.getElementById('dsTabInput').addEventListener('click',()=>dsSetTab('input'));
+document.getElementById('dsTabOutput').addEventListener('click',()=>dsSetTab('output'));
+document.getElementById('dsRunMockBtn').addEventListener('click',dsRunMock);
+document.getElementById('dsRunRealBtn').addEventListener('click',dsRunReal);
+document.getElementById('dsCancelBtn').addEventListener('click',()=>{if(dsCtrl)try{dsCtrl.abort()}catch(e){}});
+document.getElementById('dsInputJson').addEventListener('input',()=>dsRefreshInputJson(false));
+document.getElementById('dsResetJsonBtn').addEventListener('click',()=>dsRefreshInputJson(true));
+document.getElementById('dsResetPromptBtn').addEventListener('click',()=>{document.getElementById('dsPromptText').value=DEFAULT_DS_PROMPT});
+document.getElementById('dsToggleKey').addEventListener('click',function(){const i=document.getElementById('dsApiKey');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'显示':'隐藏'});
+document.getElementById('dsClearKey').addEventListener('click',function(){document.getElementById('dsApiKey').value='';try{localStorage.removeItem(DS_KEY_STORE)}catch(e){}dsStatus('API Key 已清除（内存与本地浏览器存储均已清除）','')});
+function dsCopyText(t,btn){const done=()=>{if(btn){const o=btn.textContent;btn.textContent='已复制 ✓';setTimeout(()=>btn.textContent=o,1200)}};if(navigator.clipboard){navigator.clipboard.writeText(t).then(done,done)}else{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(ta);done()}}
+document.getElementById('dsCopyJsonBtn').addEventListener('click',function(){dsCopyText(document.getElementById('dsInputJson').value,this)});
+document.getElementById('dsCopyRawBtn').addEventListener('click',function(){dsCopyText(dsState.rawText,this)});
+document.getElementById('dsCopyOutBtn').addEventListener('click',function(){if(!dsState.result){dsStatus('暂无可复制的模型结论','err');return}const r=dsState.result;const t=r.summary_short+'\n\n【归因】\n'+r.root_causes.map(c=>'- '+c.title+'：'+c.analysis).join('\n')+'\n\n【行动】\n'+r.actions.map(a=>'- '+a.action+'（'+a.owner+' / '+a.deadline+' / '+a.metric+'）').join('\n')+(r.risk?'\n\n【风险】'+r.risk:'');dsCopyText(t,this)});
+document.getElementById('dsRestoreOfflineBtn').addEventListener('click',()=>{dsState.applied=false;renderDataView();syncDsSceneAndBadge();dsStatus('已恢复离线剧本结论（中央数据视图与左下徽标已还原，DeepSeek 输入区保留供继续对比）','')});
+
+try{const savedKey=localStorage.getItem(DS_KEY_STORE);if(savedKey){document.getElementById('dsApiKey').value=savedKey;document.getElementById('dsRememberKey').checked=true}}catch(e){}
+document.getElementById('dsPromptText').value=DEFAULT_DS_PROMPT;
+dsRefreshInputJson(true);
+const initDsMode=(/ds-review|DeepSeek审阅|deepseek=1/i.test(location.pathname+location.search))?'deepseek':'offline';
+setDriveMode(initDsMode);
+
+window.__ds={
+  get driveMode(){return driveMode},get state(){return dsState},setDriveMode:setDriveMode,
+  buildPayload:dsBuildPayload,runMock:dsRunMock,runReal:dsRunReal,
+  getInputJson:()=>document.getElementById('dsInputJson').value,
+  setInputJson:v=>{document.getElementById('dsInputJson').value=v;dsRefreshInputJson(false)}
+};
+
 renderStageUI();
 renderer.render(scene,camera);
 setTimeout(()=>{$('loader').classList.add('done')},250);

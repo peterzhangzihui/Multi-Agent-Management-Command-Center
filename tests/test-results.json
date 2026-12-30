@@ -1,6 +1,6 @@
 {
-  "total": 17,
-  "passed": 17,
+  "total": 21,
+  "passed": 21,
   "failed": 0,
   "all_pass": true,
   "results": [
@@ -90,13 +90,37 @@
     },
     {
       "id": "C-11",
-      "name": "双向联动：返回企业沙盘入口防呆挂载、右栏不溢出且版本标识 v1.0.1",
+      "name": "双向联动：返回企业沙盘入口防呆挂载、右栏不溢出且版本标识 v1.1.0",
       "pass": true,
       "detail": "bk_local=#, ok_guard=True"
     },
     {
       "id": "C-12",
       "name": "本机离线打开防呆：在线页弹路径/在线指引不跳转、本地有文件直达、本地缺文件给提示不白屏",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "id": "C-13",
+      "name": "DeepSeek 驱动模式一键切换、面板隔离与输入 JSON 请求契约",
+      "pass": true,
+      "detail": "c13_1=True, c13_2=True, restore=True, info={'depts': 5, 'url': 'https://api.deepseek.com/chat/completions', 'hasMarker': True, 'respType': 'json_object', 'thinkType': 'enabled', 'tempInThink': False, 'tempInNoThink': 0.2, 'hasJsonWord': True}"
+    },
+    {
+      "id": "C-14",
+      "name": "免 Key 防误触拦截、模拟返回排版与场景徽标联动、一键恢复离线",
+      "pass": true,
+      "detail": "ext_reqs=[], mock_ok=True, restored=True"
+    },
+    {
+      "id": "C-15",
+      "name": "真实 API 调用链路（Bearer头/JSON解析/Token统计/401与空返回兜底，全程本地Mock）",
+      "pass": true,
+      "detail": "part1=True, part2=True, part3=True, keyPersisted=False, errs=[], captured=3"
+    },
+    {
+      "id": "C-16",
+      "name": "DeepSeek 输入页/输出页在 4 档分辨率下顶栏零重叠且无横向溢出",
       "pass": true,
       "detail": "[]"
     },
